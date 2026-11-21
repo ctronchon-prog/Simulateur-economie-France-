@@ -1,5 +1,5 @@
-/* Programmes par défaut de la maquette : LFI, RN, Philippe et Lisnard (extrapolations), deux exemples fictifs.
-   LFI, RN et les exemples sont repris de la maquette publiée le 11 novembre 2026 ; Philippe et Lisnard ont été ajoutés le 16 novembre 2026. */
+/* Programmes par défaut de la maquette : LFI, RN, Philippe, Lisnard et Villepin (extrapolations), deux exemples fictifs.
+   LFI, RN et les exemples sont repris de la maquette publiée le 11 novembre 2026 ; Philippe et Lisnard ont été ajoutés le 16 novembre 2026, Villepin le 21 novembre 2026. */
 (function (root) {
 'use strict';
 const E = root.ENGINE || require('./moteur.js');
@@ -134,6 +134,64 @@ const lisnardProg = () => ({ id: 'lisnard', name: 'Lisnard · Nouvelle Énergie 
   { lever: 'ir', value: -3, start: 2028, ramp: 1, nom: 'Quotient familial déplafonné', src: 'e' },
   { sec: 'Hypothèse de la maquette', lever: 'migr', value: -150, start: 2028, ramp: 1, nom: 'Titres de séjour divisés par huit : solde migratoire en baisse de 150 000 par an', src: 'e' }
 ] });
+const VILLEPIN_DESC = "Extrapolation, pas un chiffrage officiel. Dominique de Villepin publie 258 propositions (« Réussir à nouveau », La France humaniste) mais aucun chiffrage d'ensemble. Le programme donne une cible (déficit ramené à 2,9 % du PIB en 2031, avec 0,8 % de croissance les premières années) et une clé : les niches fiscales et sociales sont éteintes sur cinq ans par paliers d'environ 35 Md€, un tiers pour compenser, un tiers pour financer d'autres politiques, un tiers pour réduire le déficit. La maquette prend ces montants (175 Md€ en 2032), les répartit entre ménages, entreprises et cotisations, puis ajoute une à une les mesures qui pèsent sur l'économie, avec les montants du candidat quand il en donne (décarbonation, recherche, violences, capitalisation, agriculture, Fonds France) et des ordres de grandeur sinon. La bascule de 200 Md€ de cotisations vers la CSG est saisie par ses effets annoncés (+200 € nets par mois au salaire moyen, −3 % de coût salarial), financés en partie par la CSG des retraités et des revenus du capital. Tout part en 2028 (première loi de finances du mandat), la bascule sur dix ans.";
+const villepinProg = () => ({ id: 'villepin', name: 'Villepin · La France humaniste (extrapolation)', desc: VILLEPIN_DESC, measures: [
+  { sec: 'Extinction des niches : 175 Md€ en 2032 (n° 47)', lever: 'ir', value: 40, start: 2028, ramp: 5, nom: 'Niches fiscales des ménages supprimées (impôt sur le revenu) : part ménages, répartition de la maquette', src: 'm' },
+  { lever: 'tvar', value: 1.2, chiffre: 5, start: 2028, ramp: 5, nom: 'Niches de TVA à taux réduit supprimées', src: 'm' },
+  { lever: 'subv', value: -40, start: 2028, ramp: 5, nom: 'Niches fiscales des entreprises supprimées (hors crédit d\'impôt recherche, recentré à part)', src: 'm' },
+  { ass: 'a_ms', grp: 'b1', taux: 5.4, chiffre: 15, start: 2028, ramp: 5, nom: 'Niches sociales : allègements sur les bas salaires supprimés (55 Md€), dont 40 rendus au titre du tiers « compensation »', src: 'm' },
+  { ass: 'a_ms', grp: 'all', taux: 3.8, chiffre: 35, start: 2028, ramp: 5, nom: 'Niches sociales : autres exonérations et exemptions d\'assiette supprimées', src: 'm' },
+  { lever: 'ir', value: -18, start: 2028, ramp: 5, nom: 'Tiers « compensation » : barème de l\'impôt sur le revenu allégé', src: 'm' },
+  { sec: 'Bascule des cotisations vers la CSG, sur dix ans (n° 106)', lever: 'cotsal', value: -60, start: 2028, ramp: 10, nom: 'Salaire net : +200 € par mois au salaire moyen, +100 € au SMIC, à terme', src: 'c' },
+  { lever: 'cotall', value: -28, start: 2028, ramp: 10, nom: 'Coût du travail : −3 % de la masse salariale, à terme', src: 'c' },
+  { ass: 'a_pens', lo: 0, hi: null, marg: 1, taux: 11.5, chiffre: 45, start: 2028, ramp: 10, nom: 'CSG des retraités : leur part d\'une CSG relevée de 200 Md€ (environ 22 %)', src: 'm' },
+  { ass: 'a_cap', taux: 12.5, chiffre: 12, start: 2028, ramp: 10, nom: 'CSG sur les revenus du capital : leur part de la hausse', src: 'm' },
+  { sec: 'Patrimoine, entreprises, partage de la valeur', lever: 'isf', value: 4.5, start: 2028, ramp: 1, nom: 'Impôt sur la fortune rétabli, barème proche de 2016, hors biens professionnels (net de l\'IFI supprimé) (n° 10)', src: 'm' },
+  { lever: 'succ', value: 5, start: 2029, ramp: 2, nom: 'Successions : exonération en ligne directe jusqu\'à 1 M€ (−8 Md€), taux de 50 à 60 % au-delà de 1 M€ et 5 M€ (+13 Md€) (n° 9)', src: 'e' },
+  { lever: 'horsdem', value: 5, start: 2029, ramp: 2, nom: 'Successions : surplus versé sur un compte bloqué pour chaque enfant né (n° 9)', src: 'e' },
+  { lever: 'succ', value: -2.5, start: 2029, ramp: 1, nom: 'Transmissions exonérées : hors famille jusqu\'à 100 000 € (n° 172), entreprises transmises du vivant (n° 235)', src: 'e' },
+  { lever: 'prodtax', value: -15, start: 2029, ramp: 3, nom: 'Impôts de production jugés inefficaces supprimés (n° 237)…', src: 'e' },
+  { lever: 'is', value: 5.5, start: 2029, ramp: 3, nom: '… et absorbés par l\'impôt sur les sociétés, à recette égale (n° 48)', src: 'e' },
+  { lever: 'subv', value: -2, start: 2029, ramp: 1, nom: 'Crédit d\'impôt recherche recentré sur l\'innovation de rupture (n° 213)', src: 'e' },
+  { ass: 'v_salaries', taux: 48, chiffre: 12, start: 2028, ramp: 3, nom: 'Participation : 1 € pour 2 € de dividendes, versé aux salariés (n° 105)…', src: 'e' },
+  { lever: 'capinc', value: 12, start: 2028, ramp: 3, nom: '… et pris sur les dividendes des actionnaires (n° 105)', src: 'e' },
+  { lever: 'capinc', value: -2, start: 2028, ramp: 3, nom: 'Statut du bailleur privé : amortissement fiscal des travaux (n° 109)', src: 'e' },
+  { custom: 1, canal: 'c_revent', montant: 0.5, eff: [50, 100, 120], start: 2029, ramp: 3, nom: 'CSG sur les tokens d\'IA consommés par les entreprises (n° 159)', src: 'e' },
+  { sec: 'Énergie et climat', lever: 'accise', value: 12, start: 2028, ramp: 5, nom: 'Prix du carbone : gaz porté au moins au prix de l\'électricité ; carburant entre 1,75 € et 2,50 € le litre (n° 4)', src: 'e' },
+  { lever: 'prixbloc', value: 6, start: 2028, ramp: 2, nom: 'Électricité au coût de production du parc pour 95 % des factures, ménages et industrie ; fin des CEE (n° 116, 236)', src: 'e' },
+  { lever: 'ipub', value: 22.5, start: 2028, ramp: 5, nom: 'Budget de décarbonation et d\'adaptation : +4,5 Md€ chaque année, sur le mandat (n° 8)', src: 'c' },
+  { sec: 'Dépenses de l\'État et des services publics', lever: 'gpoint', value: 12, start: 2028, ramp: 10, nom: 'Point d\'indice réindexé sur l\'inflation, effectifs stabilisés (n° 63)', src: 'm' },
+  { lever: 'educ', value: 5, start: 2028, ramp: 5, nom: 'Métiers de l\'enseignement revalorisés d\'au moins 10 % (n° 189)', src: 'm' },
+  { lever: 'educ', value: 3, start: 2028, ramp: 10, nom: 'Budget de l\'éducation sanctuarisé : dépense par élève +20 % en dix ans (n° 188)', src: 'm' },
+  { lever: 'educ', value: 5, start: 2028, ramp: 5, nom: 'Recherche et universités : +5 Md€ par an en fin de mandat (n° 206, 210, 211)', src: 'c' },
+  { lever: 'def', value: 38, start: 2031, ramp: 6, nom: 'Défense portée à 3,5 % du PIB (programmation 2031-2036) (n° 50)', src: 'm' },
+  { lever: 'gfonct', value: 3, start: 2028, ramp: 1, nom: 'Violences faites aux femmes et aux enfants : 3 Md€ par an jusqu\'en 2032 (n° 68)', end: 2032, src: 'c' },
+  { lever: 'horsdem', value: 10, start: 2028, ramp: 5, nom: 'Aide publique au développement portée à 0,7 % du PIB (n° 101)', src: 'm' },
+  { lever: 'gfonct', value: 5, start: 2028, ramp: 3, nom: 'Autres mesures hors liste économique : justice, 15 000 places éducatives fermées, sécurité, culture', src: 'e' },
+  { sec: 'Protection sociale', lever: 'horsdem', value: 15, start: 2029, ramp: 3, nom: 'Retraite : capitalisation publique, 15 Md€ par an versés sur des comptes individuels (n° 162)', src: 'c' },
+  { lever: 'sante', value: 3.5, start: 2028, ramp: 5, nom: 'Prévention : dépenses en hausse de 50 % sur le mandat (n° 124)', src: 'm' },
+  { lever: 'sante', value: 3, start: 2029, ramp: 1, nom: 'Reste à charge plafonné selon le revenu (n° 126)', src: 'e' },
+  { lever: 'sante', value: 1.5, start: 2028, ramp: 10, nom: 'EHPAD : 100 000 places en dix ans, fonctionnement (n° 151)', src: 'e' },
+  { lever: 'ipub', value: 1, start: 2028, ramp: 1, nom: 'EHPAD : 100 000 places en dix ans, construction (part publique) (n° 151)', src: 'e' },
+  { lever: 'benlow', value: 3.4, start: 2028, ramp: 3, nom: 'Pauvreté : 30 000 places d\'hébergement, insertion, jeunes sortis de l\'ASE, compensation du handicap (n° 133, 134, 136, 138)', src: 'e' },
+  { lever: 'benlow', value: 1, start: 2028, ramp: 3, nom: 'Bourses d\'autonomie de 400 € par mois, remboursables plus tard (n° 147)', src: 'e' },
+  { lever: 'gjobs', value: 40, chiffre: 1.2, start: 2028, ramp: 3, nom: 'Garantie d\'emploi ou de formation pour les 18-25 ans (n° 148)', src: 'e' },
+  { lever: 'benfam', value: 1.5, start: 2028, ramp: 3, nom: 'Service public de la petite enfance, assistantes maternelles revalorisées (n° 142)', src: 'e' },
+  { lever: 'chom', value: 2, start: 2029, ramp: 2, nom: 'Sécurité sociale professionnelle : revenu de transition et requalification (n° 158)', src: 'e' },
+  { lever: 'benlow', value: 2, start: 2028, ramp: 3, nom: 'Statut des artistes : revenu garanti de 1 000 € par mois (n° 246)', src: 'e' },
+  { lever: 'ir', value: -0.4, start: 2028, ramp: 1, nom: 'Retraités bénévoles : 10 % d\'impôt sur le revenu en moins (n° 165)', src: 'e' },
+  { lever: 'gfonct', value: 5.2, start: 2028, ramp: 5, nom: 'Associations : 2,5 % du budget de l\'État, chèque de 30 € par contribuable (n° 167, 168)', src: 'm' },
+  { lever: 'gjobs', value: 150, chiffre: 3.8, start: 2028, ramp: 3, nom: '150 000 emplois associatifs au SMIC (n° 170)', src: 'm' },
+  { sec: 'Logement, transports, territoires', lever: 'ipub', value: 3, start: 2028, ramp: 3, nom: 'Logement : 500 000 logements par an dont 100 000 sociaux, part publique (n° 107, 108)', src: 'e' },
+  { lever: 'ipub', value: 1.5, start: 2028, ramp: 1, end: 2035, nom: 'Bâtiments publics accessibles en 2029, tous en 2035 (n° 139)', src: 'e' },
+  { lever: 'benlow', value: 2.6, start: 2028, ramp: 1, end: 2032, nom: 'Un million de voitures électriques en leasing social sur le mandat ; cartes-mobilité de 100 € (n° 112, 114)', src: 'm' },
+  { lever: 'gfonct', value: 1, start: 2028, ramp: 3, nom: 'Desserte quotidienne à prix unique au kilomètre (n° 113)', src: 'e' },
+  { sec: 'Agriculture et industrie', lever: 'subv', value: 1.5, start: 2028, ramp: 1, nom: 'Transformation de l\'agriculture : 1,5 Md€ de plus par an (n° 222)', src: 'c' },
+  { lever: 'benlow', value: 1.5, start: 2028, ramp: 3, nom: 'Exploitations familiales : revenu minimum garanti (n° 223)', src: 'e' },
+  { lever: 'subv', value: 0.5, start: 2028, ramp: 2, nom: 'Contrats de réindustrialisation dans 100 territoires (n° 234)', src: 'e' },
+  { sec: 'Hors budget', lever: 'ppb', value: 20, start: 2028, ramp: 2, end: 2032, nom: 'Fonds France : 100 Md€ investis dans l\'économie réelle sur le mandat, dont foncières industrielles et fonds agricole (n° 186, 225, 232, 233)', src: 'c' },
+  { lever: 'ppb', value: 10, start: 2029, ramp: 3, nom: 'Banque publique du logement : prêts aux primo-accédants (n° 110)', src: 'e' }
+] });
 const exampleProgs = () => [
   { id: 'exA', name: 'Exemple A · relance (fictif)', measures: [
     { lever: 'smic', value: 5, start: 2027, ramp: 1 }, { lever: 'benlow', value: 10, start: 2027, ramp: 1 },
@@ -145,8 +203,8 @@ const exampleProgs = () => [
     { lever: 'gfonct', value: -20, start: 2027, ramp: 3 }, { lever: 'pens', value: -1, start: 2028, ramp: 1 },
     { lever: 'age', value: 1, start: 2028, ramp: 1 }, { lever: 'prodtax', value: -10, start: 2028, ramp: 2 }, { lever: 'cotlow', value: -8, start: 2028, ramp: 1 },
     { custom: 1, nom: "Réforme de l'État, gains d'efficacité", canal: 'c_eco', montant: 15, eff: [30, 60, 100], start: 2028, ramp: 4 }] },
-  lfiProg(), rnProg(), philippeProg(), lisnardProg()
+  lfiProg(), rnProg(), philippeProg(), lisnardProg(), villepinProg()
 ];
-const API = { copyBar, lfiProg, rnProg, philippeProg, lisnardProg, exampleProgs };
+const API = { copyBar, lfiProg, rnProg, philippeProg, lisnardProg, villepinProg, exampleProgs };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.PROGRAMMES = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
