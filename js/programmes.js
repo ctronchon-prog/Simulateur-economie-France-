@@ -1,5 +1,6 @@
-/* Programmes par défaut de la maquette : LFI, RN, Philippe, Lisnard et Villepin (extrapolations), deux exemples fictifs.
-   LFI, RN et les exemples sont repris de la maquette publiée le 11 novembre 2026 ; Philippe et Lisnard ont été ajoutés le 16 novembre 2026, Villepin le 21 novembre 2026. */
+/* Programmes par défaut de la maquette : LFI, RN, Philippe, Lisnard et Villepin (extrapolations), le repère Avant-garde, deux exemples fictifs.
+   LFI, RN et les exemples sont repris de la maquette publiée le 11 novembre 2026 ; Philippe et Lisnard ont été ajoutés le 16 novembre 2026, Villepin le 21 novembre 2026,
+   le pseudo-programme tiré du rapport de l'Institut Avant-garde le 26 novembre 2026. */
 (function (root) {
 'use strict';
 const E = root.ENGINE || require('./moteur.js');
@@ -192,6 +193,55 @@ const villepinProg = () => ({ id: 'villepin', name: 'Villepin · La France human
   { sec: 'Hors budget', lever: 'ppb', value: 20, start: 2028, ramp: 2, end: 2032, nom: 'Fonds France : 100 Md€ investis dans l\'économie réelle sur le mandat, dont foncières industrielles et fonds agricole (n° 186, 225, 232, 233)', src: 'c' },
   { lever: 'ppb', value: 10, start: 2029, ramp: 3, nom: 'Banque publique du logement : prêts aux primo-accédants (n° 110)', src: 'e' }
 ] });
+const AVANTGARDE_DESC = "Pas un candidat : un repère. Pseudo-programme tiré du rapport « L'ajustement sans les larmes » de l'Institut Avant-garde (juin 2026, dirigé par Cyprien Batut et Alexis Guillaume), think tank non partisan. Le rapport chiffre près d'une centaine de mesures, étalées sur sept ans (2026-2032), en trois scénarios : 157, 137 et 113 Md€ d'effort (5,1, 4,5 et 3,7 % du PIB). La maquette reprend le plus ambitieux, mesure par mesure, avec les montants des tableaux du rapport, et ramasse l'ajustement sur le quinquennat : de la loi de finances 2028 à celle de 2032, par cinquièmes égaux, soit environ 1 point de PIB par an au lieu de 0,7. Décocher les deux lignes « scénario 1 seulement » (impôt sur le revenu à 14 tranches, CVAE de 2021) donne le scénario 2. Le scénario 3 ne peut pas être reconstitué : le rapport ne dit pas quelles recettes il retire. Les tableaux additionnent 150 Md€, pas 157 : l'écart n'est pas ventilé par le rapport et n'est pas saisi. Les dépenses nouvelles que le rapport propose sans les compter dans son effort (bouclier sanitaire, éducation, SMIC) figurent à la fin, décochées.";
+const avantgardeProg = () => ({ id: 'avantgarde', name: "Avant-garde · L'ajustement sans les larmes (repère)", desc: AVANTGARDE_DESC, measures: [
+  { sec: 'Retraites : 9,8 Md€', ass: 'a_pens', lo: 1500, hi: null, marg: 0, taux: 1.5, chiffre: 4.4, start: 2028, ramp: 5, nom: 'Abattement de 10 % sur les pensions supprimé pour le calcul de l\'impôt sur le revenu (4,4 à 5 Md€)', src: 'c' },
+  { lever: 'csgret', value: 0.5, start: 2028, ramp: 5, nom: 'CSG des retraités rapprochée de celle des actifs, de 8,3 % vers 9,2 % (1,3 à 1,9 Md€)', src: 'c' },
+  { lever: 'pens', value: -0.85, chiffre: 3.5, start: 2028, ramp: 5, nom: 'Niveau de vie des retraités piloté par la modulation des taux de remplacement (3,5 Md€ au tableau, 5 Md€ dans le chapitre)', src: 'c' },
+  { sec: 'Santé : 10,4 Md€', lever: 'sante', value: -4.4, start: 2028, ramp: 5, nom: 'Prévention : dépenses de soins évitées, comptées en économie nette par le rapport', src: 'c' },
+  { lever: 'sante', value: -2.4, start: 2028, ramp: 5, nom: 'Dépenses de médicaments réduites', src: 'c' },
+  { lever: 'sante', value: -1.8, start: 2028, ramp: 5, nom: 'Dépassements d\'honoraires encadrés', src: 'c' },
+  { lever: 'sante', value: -1, start: 2028, ramp: 5, nom: 'Lutte contre la fraude à l\'assurance maladie', src: 'c' },
+  { lever: 'tvar', value: 0.2, chiffre: 0.8, start: 2028, ramp: 5, nom: 'Taxes sur le tabac relevées de 10 %', src: 'c' },
+  { sec: 'Climat : 26,2 Md€', lever: 'accise', value: 11.2, start: 2028, ramp: 5, nom: 'Fin des dépenses brunes, version maximaliste (7,7 Md€ dans la version minimaliste) : gazole des poids lourds et non routier, autres niches', src: 'c' },
+  { lever: 'prodtax', value: 4.2, start: 2028, ramp: 5, nom: 'Voitures de société (9,3 Md€ en tout) : taxe annuelle sur les flottes relevée', src: 'm' },
+  { lever: 'isge', value: 3, start: 2028, ramp: 5, nom: 'Voitures de société : amortissement des véhicules limité', src: 'm' },
+  { lever: 'ir', value: 2.1, start: 2028, ramp: 5, nom: 'Voitures de société : avantage en nature des salariés mieux imposé', src: 'm' },
+  { lever: 'accise', value: 1, start: 2028, ramp: 5, nom: 'Écotaxe poids lourds', src: 'c' },
+  { lever: 'prodtax', value: 1.75, start: 2028, ramp: 5, nom: 'Taxe de 8 % sur la communication commerciale', src: 'c' },
+  { custom: 1, canal: 'c_revfin', montant: 2, eff: [75, 100, 110], start: 2028, ramp: 5, nom: 'Taxe sur les transactions financières réformée', src: 'c' },
+  { lever: 'ipub', value: -0.9, start: 2028, ramp: 5, nom: 'MaPrimeRénov\' réservée aux rénovations d\'ampleur', src: 'c' },
+  { sec: 'Fiscalité des ménages : 45,6 Md€', custom: 1, canal: 'c_fraude', montant: 2.6, eff: [50, 100, 110], start: 2028, ramp: 5, nom: 'Lutte contre la fraude à la TVA', src: 'c' },
+  { lever: 'tvar', value: 0.55, chiffre: 2.3, start: 2028, ramp: 5, nom: 'Taux réduits de TVA limités', src: 'c' },
+  { lever: 'ir', value: 5, start: 2028, ramp: 5, nom: 'CSG non déductible de l\'impôt sur le revenu, avec recyclage partiel', src: 'c' },
+  { lever: 'ir', value: 7.4, start: 2028, ramp: 5, nom: 'Niches de l\'impôt sur le revenu supprimées ou rabotées', src: 'c' },
+  { lever: 'irtop', value: 8, start: 2028, ramp: 5, nom: 'Scénario 1 seulement : impôt sur le revenu à 14 tranches et CSG progressive (2 à 8 Md€ selon le chapitre)', src: 'c' },
+  { lever: 'isf', value: 4.5, start: 2028, ramp: 5, nom: 'Impôt de solidarité sur la fortune rétabli', src: 'c' },
+  { ass: 'a_pat', lo: 100, hi: null, marg: 0, taux: 2, chiffre: 5, start: 2028, ramp: 5, nom: 'Taxe Zucman : de 2 % à 3,5 % au-delà de 100 M€ de patrimoine (5 à 23 Md€ selon le chapitre)', src: 'c' },
+  { lever: 'succ', value: 10, start: 2028, ramp: 5, nom: 'Transmissions : assiette et barème réformés, effort concentré au-delà de 4 M€ (9 à 19 Md€ selon le chapitre)', src: 'c' },
+  { lever: 'capinc', value: 0.8, start: 2028, ramp: 5, nom: 'Prélèvement forfaitaire unique porté de 31,4 % à 33 %', src: 'c' },
+  { sec: 'Fiscalité des entreprises : 35,9 Md€', lever: 'cotlow', value: 11.2, start: 2028, ramp: 5, nom: 'Exonérations de cotisations patronales gelées à leur montant de 2025', src: 'c' },
+  { lever: 'isge', value: 8, start: 2028, ramp: 5, nom: 'Impôt sur les sociétés porté de 25 % à 33,5 % (8 Md€ selon le rapport, saisi comme une surtaxe sur les grandes entreprises)', src: 'c' },
+  { lever: 'prodtax', value: 12, start: 2028, ramp: 5, nom: 'Scénario 1 seulement : CVAE ramenée à son taux de 2021', src: 'c' },
+  { lever: 'subv', value: -1.5, start: 2028, ramp: 5, nom: 'Crédit d\'impôt recherche mieux ciblé', src: 'c' },
+  { lever: 'isge', value: 1.4, start: 2028, ramp: 5, nom: 'Niche « tonnage » des armateurs supprimée', src: 'c' },
+  { lever: 'capinc', value: 1, start: 2028, ramp: 5, nom: 'Revenus logés dans des holdings imposés', src: 'c' },
+  { lever: 'gfonct', value: -0.8, start: 2028, ramp: 5, nom: 'Missions d\'accompagnement des entreprises (CCI, chambres de métiers, Bpifrance) : financement revu', src: 'c' },
+  { sec: 'Éducation : 4,4 Md€', lever: 'educ', value: -3.5, start: 2028, ramp: 5, nom: 'Financement public de l\'enseignement privé sous contrat réduit', src: 'c' },
+  { lever: 'educ', value: -0.4, start: 2028, ramp: 5, nom: 'Dépenses d\'orientation mieux employées', src: 'c' },
+  { lever: 'benlow', value: -0.5, start: 2028, ramp: 5, nom: 'Aides aux étudiants réformées (comptées en économie au tableau du rapport)', src: 'c' },
+  { sec: 'Emploi : 8,5 Md€', lever: 'benlow', value: -4.6, start: 2028, ramp: 5, nom: 'Majoration de 2019 de la prime d\'activité annulée', src: 'c' },
+  { lever: 'chom', value: -1.9, start: 2028, ramp: 5, nom: 'Allocations chômage plafonnées au-dessus de 2 SMIC', src: 'c' },
+  { lever: 'subv', value: -2, start: 2028, ramp: 5, nom: 'Aides à l\'apprentissage et à la formation mieux ciblées', src: 'c' },
+  { sec: 'Collectivités : 9,5 Md€', custom: 1, canal: 'c_eco', montant: 6, eff: [50, 100, 100], start: 2028, ramp: 5, nom: 'Compétences clarifiées entre communes, départements et régions', src: 'c' },
+  { custom: 1, canal: 'c_revall', montant: 2.5, eff: [75, 100, 100], start: 2028, ramp: 5, nom: 'Impôt foncier unique', src: 'c' },
+  { lever: 'gfonct', value: -1, start: 2028, ramp: 5, nom: 'Achats massifiés et mutualisés', src: 'c' },
+  { sec: 'Proposé par le rapport, hors de son effort chiffré (décoché)', lever: 'sante', value: 7.2, off: true, start: 2028, ramp: 5, nom: 'Bouclier sanitaire : reste à charge plafonné à 400 € par an (2 Md€ avec un plafond de 1 400 €)', src: 'c' },
+  { lever: 'educ', value: 2.9, off: true, start: 2028, ramp: 5, nom: 'Classes allégées, d\'abord en éducation prioritaire', src: 'c' },
+  { lever: 'educ', value: 3.8, off: true, start: 2028, ramp: 5, nom: 'Professeurs certifiés payés comme les agrégés (2,3 Md€), professeurs des écoles comme les certifiés (1,5 Md€)', src: 'c' },
+  { lever: 'educ', value: 2.6, off: true, start: 2028, ramp: 5, nom: 'Dépense par étudiant de licence et de master portée au niveau de la licence professionnelle', src: 'c' },
+  { lever: 'smic', value: 10, chiffre: 2.9, off: true, start: 2028, ramp: 1, nom: 'SMIC relevé de 10 % (2,9 Md€ de coût public selon le rapport, les exonérations étant gelées)', src: 'c' }
+] });
 const exampleProgs = () => [
   { id: 'exA', name: 'Exemple A · relance (fictif)', measures: [
     { lever: 'smic', value: 5, start: 2027, ramp: 1 }, { lever: 'benlow', value: 10, start: 2027, ramp: 1 },
@@ -203,8 +253,8 @@ const exampleProgs = () => [
     { lever: 'gfonct', value: -20, start: 2027, ramp: 3 }, { lever: 'pens', value: -1, start: 2028, ramp: 1 },
     { lever: 'age', value: 1, start: 2028, ramp: 1 }, { lever: 'prodtax', value: -10, start: 2028, ramp: 2 }, { lever: 'cotlow', value: -8, start: 2028, ramp: 1 },
     { custom: 1, nom: "Réforme de l'État, gains d'efficacité", canal: 'c_eco', montant: 15, eff: [30, 60, 100], start: 2028, ramp: 4 }] },
-  lfiProg(), rnProg(), philippeProg(), lisnardProg(), villepinProg()
+  lfiProg(), rnProg(), philippeProg(), lisnardProg(), villepinProg(), avantgardeProg()
 ];
-const API = { copyBar, lfiProg, rnProg, philippeProg, lisnardProg, villepinProg, exampleProgs };
+const API = { copyBar, lfiProg, rnProg, philippeProg, lisnardProg, villepinProg, avantgardeProg, exampleProgs };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.PROGRAMMES = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
