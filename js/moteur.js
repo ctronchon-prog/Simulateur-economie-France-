@@ -235,6 +235,11 @@ const PARAMS = [
   ['tpiCap', 'Bouclier de la BCE : écart de taux toléré au-dessus de la référence (pt)', 0.5, 0, 3, 0.1, 'Chocs : BCE et Europe', 0, 'Au-delà, la BCE rachète de la dette française'],
   ['tpiLeak', 'Bouclier de la BCE : part du dépassement qui passe quand même', 0.15, 0, 1, 0.05, 'Chocs : BCE et Europe', 0, 'Zéro : plafond parfaitement tenu'],
   ['tpiRef', 'Refus de la BCE : multiplication des hausses de l\'écart de taux', 1.3, 1, 2, 0.05, 'Chocs : BCE et Europe', 0, 'Les marchés savent qu\'aucun acheteur ne viendra : convention de la maquette'],
+  ['iaRepl', 'IA : allocation chômage, en part du salaire net perdu (18 premiers mois)', 0.7, 0.4, 0.9, 0.05, 'Chocs : IA et secteurs', 0, 'Allocation d\'aide au retour à l\'emploi : 57 % du salaire brut de référence, soit environ 70 % du net, pendant 18 mois au plus (règles de 2023)'],
+  ['iaMarg', 'IA : part du coût du travail économisé gardée en marges', 0.5, 0, 1, 0.05, 'Chocs : IA et secteurs', 0, 'Le reste paie des services d\'IA (surtout importés) ou baisse les prix'],
+  ['iaImp', 'IA : part du coût du travail économisé payée à des fournisseurs étrangers', 0.3, 0, 0.8, 0.05, 'Chocs : IA et secteurs', 0, 'Abonnements, calcul, licences : convention de la maquette'],
+  ['iaDiv', 'IA : part des marges en plus versée en dividendes', 0.3, 0, 1, 0.05, 'Chocs : IA et secteurs', 0, 'Versés surtout au dixième le plus riche (59 % des revenus du capital)'],
+  ['secCont', 'Chocs sectoriels : contagion aux fournisseurs (1 = ordres de grandeur de la maquette)', 1, 0, 2, 0.1, 'Chocs : IA et secteurs', 0, 'Valeur ajoutée perdue chez les fournisseurs français par euro perdu dans le secteur : de 0,2 (finance) à 1,3 (automobile) avant ce coefficient ; ordres de grandeur à vérifier sur les tableaux entrées-sorties de l\'Insee'],
   ['defEU', 'Guerre en Europe : part du réarmement payée par des dons européens (%)', 0, 0, 100, 5, 'Chocs : BCE et Europe', 0, 'Zéro : tout est payé par la dette française. Les prêts européens (programme SAFE) comptent dans la dette française : ils restent à zéro ici']
 ].map(a => ({ id: a[0], label: a[1], def: a[2], min: a[3], max: a[4], step: a[5], group: a[6], simple: !!a[7], help: a[8], sw: !!a[9] }));
 const defaultParams = () => { const p = {}; PARAMS.forEach(x => p[x.id] = x.def); return p; };
@@ -306,10 +311,10 @@ function baseline(P) {
 }
 
 /* ---------- Accumulateur d'impulsions ---------- */
-const CH = ['G', 'Ig', 'pInd', 'pE', 'firmMargin', 'ucost', 'ieff', 'smic', 'lfs', 'tfp', 'nairu', 'jobs', 'gjobs', 'wd', 'pen', 'eur', 'spread', 'cspread', 'eq', 'cshock', 'ieshock', 'ihshock', 'xshock', 'kdes', 'ecb', 'conf', 'tariff', 'emp', 'wshock', 'defDem', 'tour', 'agri', 'tech', 'attr', 'isAmt', 'isGe', 'prodAmt', 'cotLowAmt', 'eduCum', 'mImp', 'idxw', 'hrs', 'csave', 'lfsA', 'Gw', 'ppbI', 'ppbD', 'wDE', 'wIT', 'wES', 'wUS', 'wCN', 'term', 'qe', 'tpi'];
+const CH = ['G', 'Ig', 'pInd', 'pE', 'firmMargin', 'ucost', 'ieff', 'smic', 'lfs', 'tfp', 'nairu', 'jobs', 'gjobs', 'wd', 'pen', 'eur', 'spread', 'cspread', 'eq', 'cshock', 'ieshock', 'ihshock', 'xshock', 'kdes', 'ecb', 'conf', 'tariff', 'emp', 'wshock', 'defDem', 'tour', 'agri', 'tech', 'attr', 'isAmt', 'isGe', 'prodAmt', 'cotLowAmt', 'eduCum', 'mImp', 'idxw', 'hrs', 'csave', 'lfsA', 'Gw', 'ppbI', 'ppbD', 'wDE', 'wIT', 'wES', 'wUS', 'wCN', 'term', 'qe', 'tpi', 'iaJ', 'tfpIA'];
 function newImp() {
   const I = { hh: D.dec.rdb.map(() => Z()), hhA: Z(), hhR: Z(), bar: {}, rev: {}, spend: {}, sub: { etat: Z(), ct: Z(), secu: Z() }, br: {}, sec: {} };
-  SECTORS.forEach(s => I.sec[s.id] = Z()); // chocs propres à un secteur (% de sa valeur ajoutée), répartis ensuite pour que la somme redonne le PIB
+  I.secK = {}; SECTORS.forEach(s => { I.sec[s.id] = Z(); I.secK[s.id] = Z(); }); // secK : emplois (milliers) placés directement dans un secteur // chocs propres à un secteur (% de sa valeur ajoutée), répartis ensuite pour que la somme redonne le PIB
   Object.keys(D.R0).forEach(k => I.rev[k] = Z()); Object.keys(D.S0).forEach(k => I.spend[k] = Z());
   BRANCHES.forEach(b => I.br[b.id] = Z()); CH.forEach(k => I[k] = Z());
   ['irR', 'irH', 'irSR', 'irSH', 'csR', 'csH', 'csSR', 'csSH'].forEach(k => I.bar[k] = D.dec.rdb.map(() => Z())); ['irAct', 'irTot', 'csAct', 'csTot'].forEach(k => I.bar[k] = Z());
@@ -332,6 +337,13 @@ function acc(I, t) {
    c.r = facteur de chiffrage (scénario, chiffrage du candidat, efficacité) ; c.sup = facteur d'offre.
    sens : +1 si une valeur positive améliore le solde public, −1 si elle le dégrade. */
 const dc = D.dec;
+// IA : où vivent les personnes dont l'emploi est remplacé (dixièmes de niveau de vie, somme 1) et ce qu'elles gagnaient (salaire net annuel moyen, k€ de 2026)
+// Exposition plus forte des cadres et professions intermédiaires (services aux entreprises, finance, fonctions administratives) : ordres de grandeur de la maquette
+const IA_DEC = [2, 3, 5, 7, 9, 11, 13, 15, 17, 18].map(v => v / 100);
+const IA_W = [15, 18, 21, 24, 27, 30, 34, 40, 50, 75];
+const IA_SEC = { servent: 0.40, finimmo: 0.22, commerce: 0.18, tech: 0.08, indus: 0.07, transp: 0.05 };
+// chocs sectoriels : valeur ajoutée perdue chez les fournisseurs français par euro perdu dans le secteur (ordres de grandeur)
+const SEC_UP = { agri: 0.6, indus: 0.8, auto: 1.3, aero: 1.0, luxe: 0.6, def: 0.9, energie: 0.4, constr: 0.8, commerce: 0.4, transp: 0.6, hr: 0.6, tech: 0.4, finimmo: 0.2, servent: 0.4, autres: 0.4, tour: 0.6 };
 const TVA_SPLIT = { etat: .5, ct: .22, secu: .28 };
 const LEVERS = [
   // Fiscalité des ménages
@@ -558,7 +570,20 @@ const SHOCKS = [
   { id: 'recession', glob: 1, nom: 'Récession mondiale', desc: 'Chute de la demande adressée à la France', lv: ['−3 %', '−6 %', '−10 %'], fx: (I, t, i) => { decay(I, 'wd', t, -[3, 6, 10][i], 0.55); decay(I, 'eq', t, -[10, 20, 35][i], 0.5); decay(I, 'pen', t, -[10, 20, 30][i], 0.5); decay(I, 'conf', t, [0.3, 0.6, 1.2][i], 0.5); decay(I, 'ieshock', t, -[1, 2, 4][i], 0.5); } },
   { id: 'commerce', glob: 1, nom: 'Guerre commerciale', desc: 'Barrières douanières contre les exportations', lv: ['Modérée', 'Forte', 'Totale'], fx: (I, t, i) => { decay(I, 'xshock', t, -[2, 4, 8][i], 0.92); decay(I, 'tariff', t, [2, 4, 8][i], 0.92); decay(I, 'ieshock', t, -[1, 2, 3.5][i], 0.6); decay(I, 'eq', t, -[4, 8, 15][i], 0.6); } },
   { id: 'pandemie', glob: 1, nom: 'Pandémie', desc: 'Confinements et arrêt d\'activité', lv: ['Courte', 'Sévère', 'Type 2020'], fx: (I, t, i) => { const c = [3, 6.5, 11][i]; decay(I, 'cshock', t, -c, 0.3, 2); decay(I, 'ieshock', t, -[3, 7, 12][i], 0.3, 2); decay(I, 'xshock', t, -[4, 8, 15][i], 0.3, 3); decay(I, 'tour', t, -[15, 35, 60][i], 0.4, 3); decay(I, 'tfp', t, -[0.3, 0.6, 1.2][i], 0.5); decay(I, 'emp', t, [150, 450, 900][i], 0.35, 3); const s = [10, 25, 45][i], a = [15, 40, 90][i]; for (let k = 0; k < 2 && t + k < N; k++) { const f = k ? 0.3 : 1, A = acc(I, t + k); A.spend('presta', s * f, { secu: 1 }, { mal: 1 }); A.add('G', s * f); A.spend('subv', a * f); A.add('firmMargin', a * f * 0.5); A.hh(dc.wages, a * f * 0.5, 1); } } },
-  { id: 'ia', glob: 1, nom: 'Choc de productivité (IA)', desc: 'Gains de productivité rapides, emplois déplacés', lv: ['+0,3 pt/an', '+0,6 pt/an', '+1,2 pt/an'], fx: (I, t, i) => { const g = [0.3, 0.6, 1.2][i]; for (let k = t; k < N; k++) { I.tfp[k] += g * Math.min(5, k - t + 1); I.tech[k] += 3 * g * Math.min(5, k - t + 1); I.ieff[k] += [1, 2, 4][i] * Math.max(0, 1 - (k - t) / 6); I.nairu[k] += [0.2, 0.4, 0.8][i] * Math.max(0, 1 - Math.abs(k - t - 2) / 4); } } },
+  { id: 'ia', glob: 1, g: 'Intelligence artificielle', nom: 'L\'IA remplace des emplois', desc: 'Les entreprises produisent autant avec moins de salariés, surtout dans les services aux entreprises, la finance, le commerce et les fonctions administratives. Les emplois remplacés sont comptés en cinq ans. Les personnes touchées sont plus souvent cadres ou employés qualifiés : chacune perd son propre salaire, touche une allocation à proportion pendant 18 mois, et l\'État perd davantage d\'impôts et de cotisations qu\'avec un chômeur moyen. Le coût du travail économisé va pour moitié aux marges, pour 30 % à des fournisseurs d\'IA souvent étrangers', lv: ['Modérée : 500 000 emplois', 'Forte : 1,2 million', 'Massive : 2,5 millions'],
+    opts: ['Remplacement durable', 'Transition'], optNote: ['Par défaut. Hypothèse : l\'IA détruit vite et massivement des emplois dans des secteurs précis, et les personnes touchées retrouvent difficilement un poste équivalent (5 % du stock par an). Une partie d\'entre elles ne pèse plus sur les salaires (inadéquation des compétences).', 'Hypothèse : comme lors des vagues d\'automatisation passées, la perte est transitoire. Chaque vague d\'emplois détruits est retrouvée à 40 % par an (environ trois ans), et les gains de productivité se diffusent à toute l\'économie par l\'investissement.'],
+    fx: (I, t, i, P, s) => { const J = [500, 1200, 2500][i], tr = s && s.opt === 1, sh = [];
+      for (let k = t; k < N; k++) { const ramp = Math.min(1, (k - t + 1) / 5);
+        let stock; if (!tr) stock = J * ramp * (k - t >= 5 ? Math.pow(0.95, k - t - 4) : 1);
+        else { stock = 0; for (let j = t; j <= Math.min(k, t + 4); j++) stock += J / 5 * Math.pow(0.6, k - j); }
+        I.iaJ[k] += stock; sh.push(stock);
+        const tf = 0.67 * J * ramp / 20600 * 100; I.tfpIA[k] += tf; I.tech[k] += 2 * tf;
+        I.nairu[k] += (tr ? 0.25 : 0.5) * stock / 31000 * 100;
+        I.ieff[k] += [1, 2, 4][i] * (tr ? 1.5 : 1) * Math.max(0, 1 - (k - t) / 6);
+        Object.keys(IA_SEC).forEach(id => { I.secK[id][k] -= IA_SEC[id] * stock; }); } } },
+  { id: 'iabulle', glob: 1, g: 'Intelligence artificielle', nom: 'Éclatement de la bulle de l\'IA', desc: 'Les valeurs de l\'IA s\'effondrent à Wall Street et les investissements dans les centres de données s\'arrêtent. Les États-Unis, dont la croissance en dépendait beaucoup, entrent en récession ; le dollar baisse, l\'énergie aussi. En France : Bourse en baisse (moins qu\'à New York, le CAC 40 compte peu de valeurs de l\'IA), projets de centres de données gelés, tech et numérique touchés d\'abord. Repère : bulle internet de 2000-2002 (Nasdaq −78 %, croissance française de 4,1 % en 2000 à 1,1 % en 2002)', lv: ['Correction (Nasdaq −30 %)', 'Krach (−50 %)', 'Type 2000 (−75 %)'], fx: (I, t, i) => {
+    decay(I, 'eq', t, -[10, 20, 35][i], 0.6); decay(I, 'wd', t, -[0.6, 1.5, 2.5][i], 0.6); decay(I, 'ieshock', t, -[0.8, 2, 3][i], 0.5); decay(I, 'conf', t, [0.1, 0.3, 0.6][i], 0.6);
+    decay(I, 'eur', t, [2, 4, 6][i], 0.7); decay(I, 'pen', t, -[3, 6, 10][i], 0.6); decay(I.sec, 'tech', t, -[3, 8, 15][i], 0.7); decay(I.sec, 'finimmo', t, -[0.5, 1, 2][i], 0.7); } },
   { id: 'demo', nom: 'Choc démographique', desc: 'Vieillissement accéléré, pénurie d\'actifs', lv: ['Modéré', 'Marqué', 'Fort'], fx: (I, t, i) => { const g = [0.2, 0.4, 0.8][i]; for (let k = t; k < N; k++) { const n = Math.min(5, k - t + 1); I.lfs[k] -= g * n; const A = acc(I, k); A.spend('presta', [1.5, 3, 6][i] * n, { secu: 1 }, { vie: .5, mal: .3, aut: .2 }); A.hh(dc.pens, [0.8, 1.6, 3.2][i] * n, 0); } } },
   { id: 'climat', nom: 'Catastrophe climatique', desc: 'Destructions, récoltes perdues, reconstruction', lv: ['Régionale', 'Majeure', 'Extrême'], fx: (I, t, i) => { I.kdes[t] += [0.3, 0.8, 2.0][i]; decay(I, 'agri', t, -[5, 12, 25][i], 0.4); decay(I, 'tour', t, -[3, 8, 15][i], 0.5); decay(I, 'cshock', t, -[0.2, 0.6, 1.5][i], 0.3, 2); I.pInd[t] += [0.2, 0.5, 1.0][i]; decay(I, 'tfp', t, -[0.05, 0.15, 0.4][i], 0.9); const r = [5, 15, 40][i]; [0.4, 0.35, 0.25].forEach((f, k) => { if (t + k < N) { const A = acc(I, t + k); A.spend('invest', r * f, { etat: .6, ct: .4 }); A.add('Ig', r * f); I.ihshock[t + k] += [1, 3, 7][i] * f * 2; } }); } },
   /* ----- Chocs ajoutés le 1er décembre 2026 ----- */
@@ -612,11 +637,43 @@ const SHOCKS = [
     shape(I, 'spread', t, -[0.05, 0.1, 0.2][i], [1, 1, 1, 1], 0.9); decay(I, 'eq', t, [1, 2, 4][i], 0.7); } },
   { id: 'paix', glob: 1, g: 'Europe et géopolitique', nom: 'Paix en Ukraine et reconstruction', desc: 'Énergie moins chère, ménages rassurés, Bourse en hausse. Le niveau le plus fort ajoute la reconstruction (Banque mondiale, février 2026 : 588 milliards de dollars sur dix ans), avec des commandes pour l\'industrie européenne. Les dépenses de défense ne baissent pas', lv: ['Cessez-le-feu fragile', 'Paix durable', 'Paix et reconstruction'], fx: (I, t, i) => {
     decay(I, 'pen', t, -[4, 10, 12][i], 0.85); decay(I, 'conf', t, -[0.1, 0.25, 0.3][i], 0.6); decay(I, 'eq', t, [2, 5, 8][i], 0.7); decay(I, 'tour', t, [0.5, 1, 2][i], 0.7);
-    shape(I, 'wd', t, [0, 0.2, 0.8][i], [0.5, 1, 1, 1, 1], 0.7); shape(I.sec, 'indus', t, [0, 0.3, 1.5][i], [0.5, 1, 1, 1, 1], 0.7); shape(I.sec, 'constr', t, [0, 0.2, 1][i], [0.5, 1, 1, 1, 1], 0.7); } }
+    shape(I, 'wd', t, [0, 0.2, 0.8][i], [0.5, 1, 1, 1, 1], 0.7); shape(I.sec, 'indus', t, [0, 0.3, 1.5][i], [0.5, 1, 1, 1, 1], 0.7); shape(I.sec, 'constr', t, [0, 0.2, 1][i], [0.5, 1, 1, 1, 1], 0.7); } },
+  ...[1, 2, 3].map(n => ({ id: 'sec' + n, g: 'Secteurs', custom: 1, nom: 'Choc sectoriel ' + n, desc: 'Choc sur un secteur choisi', lv: ['—'], fx: (I, t, i, P, s) => secShock(I, t, P, s) }))
 ];
-const SH_G = { energie: 'Monde et énergie', recession: 'Monde et énergie', pandemie: 'Monde et énergie', commerce: 'Commerce mondial', dette: 'BCE et marchés', panique: 'Finance et crédit', ia: 'Long terme', demo: 'Long terme', climat: 'Long terme' };
+const SH_G = { energie: 'Monde et énergie', recession: 'Monde et énergie', pandemie: 'Monde et énergie', commerce: 'Commerce mondial', dette: 'BCE et marchés', panique: 'Finance et crédit', demo: 'Long terme', climat: 'Long terme' };
 SHOCKS.forEach(s => { if (!s.g) s.g = SH_G[s.id]; });
-const SHOCK_GROUPS = ['Monde et énergie', 'Commerce mondial', 'BCE et marchés', 'Finance et crédit', 'France', 'Europe et géopolitique', 'Long terme'];
+const SHOCK_GROUPS = ['Monde et énergie', 'Commerce mondial', 'BCE et marchés', 'Finance et crédit', 'France', 'Europe et géopolitique', 'Intelligence artificielle', 'Secteurs', 'Long terme'];
+// Choc sectoriel libre : secteur, ampleur (% de sa valeur ajoutée), durée, nature
+// débouchés : la demande finale baisse par la porte du secteur (consommation, investissement, logement, exportations) ;
+// capacité : la production manque, remplacée par des importations (marché intérieur) ou perdue (exportations), avec un peu d'inflation
+const SEC_PRESETS = [
+  { nom: 'Fin du thermique (2035)', sec: 'auto', amp: -25, dur: 'perm', nat: 'deb', year: 2035 },
+  { nom: 'Commandes d\'Airbus gelées', sec: 'aero', amp: -20, dur: 'temp', nat: 'deb', year: 2028 },
+  { nom: 'Attentats, tourisme en chute (type 2015-2016)', sec: 'tour', amp: -4, dur: 'temp', nat: 'deb', year: 2028 },
+  { nom: 'Coup de frein du luxe en Chine', sec: 'luxe', amp: -15, dur: 'temp', nat: 'deb', year: 2028 },
+  { nom: 'Fermetures de grands sites industriels', sec: 'indus', amp: -5, dur: 'perm', nat: 'cap', year: 2028 }
+];
+const SEC_DUR = { an: [1, 0.3, 0], temp: [1, 0.66, 0.33, 0], perm: [1] };
+function secShock(I, t, P, s) {
+  if (!s || !s.amp) return; const isT = s.sec === 'tour', S0 = isT ? TOURISM : SECTORS.find(x => x.id === s.sec); if (!S0 || s.sec === 'nonmar') return;
+  const L = isT ? [0.55, 0, 0, 0, 0, 0.45] : S0.L.slice(), dom = L[0] + L[1] + L[2] + L[5] || 1, gi = L[3] + L[4];
+  if (s.sec === 'def') { L[5] += gi; } else { [0, 1, 2, 5].forEach(j => L[j] += gi * L[j] / dom); } L[3] = L[4] = 0; // commandes publiques : traitées comme des commandes étrangères (défense) ou réparties
+  const up = (SEC_UP[s.sec] || 0.5) * (P ? P.secCont : 1), f = SEC_DUR[s.dur] || SEC_DUR.temp, base = D.Y0;
+  const C0 = 0.53 * base, Ie0 = 0.13 * base, Ih0 = 0.05 * base, X0 = 0.33 * base;
+  for (let k = t; k < N; k++) { const j = k - t, fk = j < f.length ? f[j] : f[f.length - 1]; if (!fk) continue;
+    const own = s.amp / 100 * S0.va / 100 * base * fk; // Md€ de 2026, signé
+    if (isT) I.tour[k] += s.amp * fk; else I.sec[s.sec][k] += s.amp * fk;
+    if (s.nat === 'cap') { // production qui manque
+      const tot = own * (1 + up);
+      I.mImp[k] -= tot * (1 - L[5]); I.xshock[k] += tot * L[5] / X0 * 100 / (1 - (P ? P.mx : 0.3));
+      I.pInd[k] -= 0.3 * own / base * 100;
+      if (isT) I.xshock[k] -= 0.25 * s.amp * fk * 0.07;
+    } else { // débouchés perdus (ou gagnés)
+      const D0 = own * (1 + up);
+      I.cshock[k] += D0 * L[0] / (1 - (P ? P.mc : 0.25)) / C0 * 100; I.ieff[k] += D0 * L[1] / (1 - (P ? P.mi : 0.3)) / Ie0 * 100; // en niveau (pas d'accumulation)
+      I.ihshock[k] += 0.6 * D0 * L[2] / Ih0 * 100; I.xshock[k] += D0 * L[5] / (1 - (P ? P.mx : 0.3)) / X0 * 100 - (isT ? 0.25 * s.amp * fk * 0.07 : 0);
+    } }
+}
 const PILOT = [
   { id: 'ecb', nom: 'Taux de dépôt de la BCE', unit: '%', min: 0, max: 7, step: 0.25, def: null, abs: 'ecbBase' },
   { id: 'spread', nom: 'Écart de taux France-Allemagne, choc', unit: 'pts', min: -1, max: 5, step: 0.1, def: 0 },
@@ -722,7 +779,7 @@ function buildImpulses(P, B, prog, shocks, pilot, scen) {
       else lev.fx(A, u, P, { idx: B.Yn[t] / B.Yn[1], r: sf * ratio, sup: r0 !== null ? r0 : F.sup });
     }
   });
-  (shocks || []).forEach(s => { if (!s.on) return; const def = SHOCKS.find(x => x.id === s.id); const t = Math.max(1, (s.year || 2028) - 2026); if (def && t < N) def.fx(I, t, s.level || 0, P); });
+  (shocks || []).forEach(s => { if (!s.on) return; const def = SHOCKS.find(x => x.id === s.id); const t = Math.max(1, (s.year || 2028) - 2026); if (def && t < N) def.fx(I, t, s.level || 0, P, s); });
   if (pilot) PILOT.forEach(p => {
     const v = pilot[p.id]; if (v === undefined || v === null) return;
     const dv = p.abs ? v - P[p.abs] : v; if (!dv) return;
@@ -794,8 +851,9 @@ function simulate(P, B, I, opt) {
     S.eduC = S.eduC * 0.97 + I.eduCum[t];
     S.penSm = 0.5 * S.penSm + 0.5 * I.pen[t];
     const tarE = S.tarE + 0.3 * (I.tariff[t] - S.tarE); // les droits de douane désorganisent peu à peu les filières
-    const tfp = I.tfp[t] + P.educTfp * S.eduC * Math.min(1, t / 10) * 0.35 - P.enPot / 10 * S.penSm + lam * P.verdoorn * S.y - P.tarTfp / 0.83 * tarE;
-    const dprod = tfp - S.tfpE;
+    const tfp = I.tfp[t] + P.educTfp * S.eduC * Math.min(1, t / 10) * 0.35 - P.enPot / 10 * S.penSm + lam * P.verdoorn * S.y - P.tarTfp / 0.83 * tarE + I.tfpIA[t];
+    // IA : seule la part du coût du travail économisé qui n'est ni gardée en marges ni payée à l'étranger fait baisser les prix
+    const tfpP = tfp - Math.min(1, P.iaMarg + P.iaImp) * I.tfpIA[t], dprod = tfpP - S.tfpE;
     const lfs = I.lfs[t], nairu = I.nairu[t], hrs = I.hrs[t], dhrs = I.hrs[t] - I.hrs[t - 1];
     const dpInd = (I.pInd[t] - I.pInd[t - 1]) + 0; const dpE = (I.pE[t] - I.pE[t - 1]) + 0.01 * (I.pen[t] - I.pen[t - 1]);
     const ucLab = I.ucost[t] / (D.MSpriv * 1.3 * nom) * 100, ucLabPrev = I.ucost[t - 1] / (D.MSpriv * 1.3 * B.nom[t - 1]) * 100;
@@ -816,14 +874,20 @@ function simulate(P, B, I, opt) {
     const rH = S.rH + 0.15 * (lend - S.rH), rF = S.rF + 0.35 * (lend - S.rF);
     const svH = cr * (rH / 100 * DhB + D.iPriv0 / 100 * S.DhDev), svF = cr * (rF / 100 * DfB + D.iPriv0 / 100 * S.DfDev);
     const crC = (0.3 * P.credDem * aH - P.credServ * svH) / B.Pgdp[t], crIh = 0.7 * P.credDem * aH / B.Pgdp[t], crIe = (P.credDem * aF - P.credServ * svF) / B.Pgdp[t];
+    // IA : emplois remplacés (milliers), répartis par dixième de niveau de vie, au salaire de chacun
+    const tfpJ = tfp - I.tfpIA[t], iaK = I.iaJ[t], kf = nom, iaFl = k => k >= 1 ? Math.max(0, I.iaJ[k] - I.iaJ[k - 1]) : 0;
+    const iaCov = Math.min(iaK, iaFl(t) + 0.5 * iaFl(t - 1)), benBase = P.benPerU * 0.75 * nom / B.nom[1];
+    const iaNet = IA_DEC.map((sh, d) => sh * iaK * IA_W[d] * kf / 1000), iaBen = IA_DEC.map((sh, d) => sh * iaCov * Math.max(0, P.iaRepl * IA_W[d] * kf - benBase) / 1000);
+    const iaBenFix = IA_DEC.map((sh, d) => (sh - dc.jobs[d]) * iaK * benBase / 1000); // l'allocation de base suit les personnes touchées, pas la répartition moyenne des emplois
+    const dMSia = -sum(iaNet) / D.netfac, iaCost = -dMSia * 1.42, iaBenX = sum(iaBen);
     const ystarPre = 0.33 * S.k + 0.67 * (lfs - nairu + hrs) + tfp + P.kpubElas * S.kpub + S.hyst; let unf = 0;
     let y = S.y, ym = S.ym, c = S.c, ie = S.ie, ih = S.ih, x = S.x, e = S.e, w = S.w, p = S.p, pht = S.pht, dpi = 0, dw = 0, du = 0, dE = 0, margin = 0, eq = 0, dM = 0, dX = 0, dIe = 0, dIh = 0, hhD = [], rdbrTot = 0, dWages = 0, dPens = 0, dBen = 0, dCap = 0, dMixed = 0, dIR = 0, dIRA = 0, dIRR = 0, dCSG = 0, ePrivK = 0, lfK = 0, MSdev = 0, comp = 0, ystarNow = S.ystar, rdbA = 0, rdbR = 0, pD = [], ulcNow = 0;
     for (let it = 0; it < 80; it++) {
       // Emploi
-      const eStar = ym - tfp * (1 - P.supplyDirect * 0.5) - P.rttShare * hrs - P.sigL * (1 - P.demSigL * lam) * (w - pht - tfp - hrs);
+      const eStar = ym - tfpJ * (1 - P.supplyDirect * 0.5) - P.rttShare * hrs - P.sigL * (1 - P.demSigL * lam) * (w - pht - tfpJ - hrs);
       e = S.e + P.lamE * (eStar - S.e);
       ePrivK = e / 100 * Epriv0 + jd + eSupPct / 100 * B.E[t];
-      dE = ePrivK + gjobs + I.emp[t];
+      dE = ePrivK + gjobs + I.emp[t] - iaK;
       lfK = lfs / 100 * B.LF[t] + P.flex * (dE - keptK);
       du = -(dE - (1 - B.u[t] / 100) * lfK) / B.LF[t] * 100;
       // chômage plancher : en dessous d'un seuil, les postes ne trouvent plus preneur
@@ -842,22 +906,22 @@ function simulate(P, B, I, opt) {
       const MSp = D.MSpriv * nom, MSg = D.MSpub * nom;
       const empPct = (ePrivK + I.emp[t]) / (Epriv0 * B.E[t] / D.E0);
       const dMSrate = MSp * w / 100, dMSemp = MSp * (1 + w / 100) * empPct * 0.8;
-      const dMSp = dMSrate + dMSemp;
+      const dMSp = dMSrate + dMSemp + dMSia;
       const dMSg = MSg * (P.idxPub * S.p / 100);
       MSdev = (dMSp + dMSg) / (MSp + MSg) * 100;
       dWages = D.netfac * (dMSp + dMSg); const dWrate = D.netfac * (dMSrate + dMSg), dWemp = D.netfac * dMSemp;
       dPens = P.idxPens * D.Pens * nom * S.p / 100;
       const dUk = du / 100 * B.LF[t] + (B.u[t] / 100) * lfK;
       const dBenIdx = P.idxBen * D.Ben * nom * S.p / 100, dBenU = dUk * P.benPerU / 1000 * nom / B.nom[1] * 0.75;
-      dBen = dBenIdx + dBenU;
+      dBen = dBenIdx + dBenU + iaBenX;
       dMixed = D.Mixed * nom * (ym + pht) / 100;
-      dCap = D.CapInc * nom * 0.7 * (y + pht) / 100 + 0.15 * lend * 0.01 * 1500 * nom * 0.3;
+      dCap = D.CapInc * nom * 0.7 * (y + pht) / 100 + 0.15 * lend * 0.01 * 1500 * nom * 0.3 + P.iaDiv * P.iaMarg * iaCost;
       // Impôt sur le revenu : progressivité (élasticité elasIR) sur la hausse réelle des revenus ; sur la part due aux prix, 1 si le barème est revalorisé, elasIR s'il est gelé.
       // Calculé dixième par dixième, puis pour les actifs et les retraités, selon la hausse du revenu de chacun.
       const eIRp = P.irIdx ? 1 : P.elasIR, irOf = (share, dev) => B.recI.ir[t] * share * (P.elasIR * (dev - p) + eIRp * p) / 100;
       const Wb = (D.MSpriv + D.MSpub) * D.netfac * nom, Mb = D.Mixed * nom, Pb = D.Pens * nom, Kb = 0.5 * D.CapInc * nom;
       for (let d = 0; d < 10; d++) {
-        const num = dc.wages[d] * dWrate + dc.jobs[d] * dWemp + dc.wages[d] * dMixed + dc.pens[d] * dPens + 0.5 * dc.cap[d] * dCap;
+        const num = dc.wages[d] * dWrate + dc.jobs[d] * dWemp + dc.wages[d] * dMixed + dc.pens[d] * dPens + 0.5 * dc.cap[d] * dCap - iaNet[d];
         const den = dc.wages[d] * (Wb + Mb) + dc.pens[d] * Pb + dc.cap[d] * Kb;
         devD[d] = den > 0 ? num / den * 100 : 0;
         dIRd[d] = irOf(dc.ir[d], devD[d]);
@@ -875,7 +939,7 @@ function simulate(P, B, I, opt) {
       rdbrTot = 0; let cInc = 0; const pEc = S.pEc + dpE, cgr = Cb / B.C[t - 1];
       for (let d = 0; d < 10; d++) {
         const base = D.RDB * nom * dc.rdb[d];
-        const dn = dc.wages[d] * dWrate + dc.jobs[d] * (dWemp + dBenU) + dc.pens[d] * dPens + dc.ben[d] * dBenIdx + dc.wages[d] * dMixed + dc.cap[d] * dCap - dIRd[d] - bIRd[d] - bCSd[d] - dc.csg[d] * dCSG + I.hh[d][t];
+        const dn = dc.wages[d] * dWrate + dc.jobs[d] * (dWemp + dBenU) + dc.pens[d] * dPens + dc.ben[d] * dBenIdx + dc.wages[d] * dMixed + dc.cap[d] * dCap - dIRd[d] - bIRd[d] - bCSd[d] - dc.csg[d] * dCSG + I.hh[d][t] - iaNet[d] + iaBen[d] + iaBenFix[d];
         pD[d] = p + (dc.tiltE[d] - 1) * pEc;
         const real = ((base + dn) / (1 + pD[d] / 100) - base) / nom; // Md€ 2026 réels
         hhD[d] = real / (D.RDB * dc.rdb[d]) * 100; rdbrTot += real;
@@ -905,7 +969,7 @@ function simulate(P, B, I, opt) {
       comp = 0.7 * (pht - (pw ? pw[t] : 0) - pPart) + 0.45 * eur;
       x = P.xWd * wd - P.epsX * (0.5 * comp + 0.5 * S.comp) + I.xshock[t] - P.tarRet * I.tariff[t] * (I.tariff[t] > 0 ? 1 : 0) * (opt.noRetal ? 0 : 1) + 0.25 * I.tour[t] * 0.07;
       dX = x / 100 * B.X[t] + ySup / 100 * Yb;
-      dM = P.mc * c + P.mi * dIe + 0.18 * (dIh + dIg) + P.mg * dG + P.mx * (x / 100 * B.X[t]) + B.M[t] * (P.epsM * (pht - pmNE - 0.6 * I.tariff[t]) - 0.02 * I.pen[t]) / 100 + I.mImp[t];
+      dM = P.mc * c + P.mi * dIe + 0.18 * (dIh + dIg) + P.mg * dG + P.mx * (x / 100 * B.X[t]) + B.M[t] * (P.epsM * (pht - pmNE - 0.6 * I.tariff[t]) - 0.02 * I.pen[t]) / 100 + I.mImp[t] + P.iaImp * iaCost / B.Pgdp[t];
       // plafonds : production non faite faute de bras, et surchauffe au-delà du potentiel ; la demande non servie part en importations
       const dYr = c + dIe + dIh + dG + dIg + dX - dM, lost = unf * Yb / B.E[t], gT = B.gap[t] + (dYr - lost) / Yb * 100 - ystarPre;
       const over = gT > P.capGap ? (gT - P.capGap - P.capRoom * (1 - Math.exp(-(gT - P.capGap) / P.capRoom))) / 100 * Yb : 0;
@@ -915,7 +979,7 @@ function simulate(P, B, I, opt) {
       ym = (dY - dGw) / (0.78 * Yb) * 100;
       // Marges et actions
       const prodCyc = ym - (ePrivK / (Epriv0 * B.E[t] / D.E0) * 100);
-      margin = -0.66 * (w + ucLab - pht - prodCyc) * 0.55 + I.firmMargin[t] / (D.VAsnf * nom) * 100;
+      margin = -0.66 * (w + ucLab - pht - prodCyc) * 0.55 + (I.firmMargin[t] + P.iaMarg * iaCost) / (D.VAsnf * nom) * 100;
       eq = I.eq[t] + 2.0 * y + 3 * (margin - I.isAmt[t] / (D.VAsnf * nom) * 100) - P.eqR * rl;
       if (Math.abs(yNew - y) < 1e-7) { y = yNew; break; }
       y = y + 0.5 * (yNew - y);
@@ -999,7 +1063,7 @@ function simulate(P, B, I, opt) {
     const shareDep = { etat: .38, ct: .19, secu: .43 };
     ['etat', 'ct', 'secu'].forEach(k2 => { R.sub[k2].dep[t] = B.sub[k2].dep[t] + dSp * shareDep[k2]; R.sub[k2].rec[t] = R.sub[k2].dep[t] + R.sub[k2].solde[t]; });
     // branches
-    const cotEndo = ex('cot'), csgEndo = ex('csg'), tvaSec = ex('tva') * .28, uCost = dUk(du, lfK, B, t) * P.benPerU / 1000 * nom / B.nom[1] * 0.75;
+    const cotEndo = ex('cot'), csgEndo = ex('csg'), tvaSec = ex('tva') * .28, uCost = dUk(du, lfK, B, t) * P.benPerU / 1000 * nom / B.nom[1] * 0.75 + iaBenX;
     const brEndo = {
       mal: cotEndo * .19 + csgEndo * .45 + tvaSec * .9 - 0.3 * P.idxBen * D.Ben * nom * S.p / 100 * .3 - exs('salaires') * .25,
       vie: cotEndo * .37 + csgEndo * .15 - (dPens / 0.91) * .62,
@@ -1026,8 +1090,8 @@ function simulate(P, B, I, opt) {
     raw = raw.map((v, i) => i === nmI ? v : v + corr / wM);
     let lvSum = 0; const lv = SECTORS.map((s, i) => { const l = s.va / 100 * Yb * 0.9 * Math.pow(1 + s.tr / 100, t) * (1 + raw[i] / 100); lvSum += l; return l; });
     const scale = (Yr * 0.9) / lvSum;
-    let empRaw = SECTORS.map((s, i) => { const prevE = S.secE[s.id] || 0; const tgt = (s.id === 'nonmar' ? gjobs / (s.emp / 100 * B.E[t]) * 100 + 0.2 * raw[i] : 0.75 * raw[i] - 0.5 * tfp); return prevE + 0.5 * (tgt - prevE); });
-    const empK = empRaw.map((v, i) => v / 100 * SECTORS[i].emp / 100 * B.E[t]); const eSum = sum(empK), eCorr = dE - eSum;
+    let empRaw = SECTORS.map((s, i) => { const prevE = S.secE[s.id] || 0; const tgt = (s.id === 'nonmar' ? gjobs / (s.emp / 100 * B.E[t]) * 100 + 0.2 * raw[i] : 0.75 * raw[i] - 0.5 * tfpJ); return prevE + 0.5 * (tgt - prevE); });
+    const empK = empRaw.map((v, i) => v / 100 * SECTORS[i].emp / 100 * B.E[t] + I.secK[SECTORS[i].id][t]); const eSum = sum(empK), eCorr = dE - eSum;
     SECTORS.forEach((s, i) => { R.sec[s.id].va[t] = raw[i]; R.sec[s.id].lvl[t] = lv[i] * scale; S.secE[s.id] = empRaw[i]; R.sec[s.id].emp[t] = empK[i] + (s.id === 'nonmar' ? 0 : eCorr * s.emp / (100 - 30.4)); });
     R.tourVa[t] = 1.3 * (0.55 * cPct + 0.45 * (x + 0.5 * wd)) + I.tour[t] - 0.03 * I.pen[t]; R.tourEmp[t] = 0.7 * R.tourVa[t] / 100 * TOURISM.emp / 100 * B.E[t];
     // ----- Tailles d'entreprise
@@ -1075,7 +1139,7 @@ function simulate(P, B, I, opt) {
     S.DhDev = DhDev; S.DfDev = DfDev; S.rH = rH; S.rF = rF;
     S.part = partNow; S.hOut = hOut; S.keep = keepPct; S.tarE = tarE; S.pp = pp; S.ulc = ulcNow; S.debtLvl = R.debt[t]; S.nh = S.nh + lam * P.demNairu * (du - nairu - S.nh); S.caDev = R.ca[t] - (B.bal[t] + otherInc - nrS * B.int[t] / B.Yn[t] * 100);
     S.y = y; S.ym = ym; S.dpi = dpi; S.iavg = iavgDev; S.Dd = Dd; S.debtR = R.debt[t] - B.D[t] / B.Yn[t] * 100; S.defR = R.def[t] - B.def[t] / B.Yn[t] * 100;
-    S.rr = lend - 0.3 * (dpi - dpE - dpInd); S.rrl = rl - 0.3 * (dpi - dpE - dpInd); S.pm = pm; S.comp = comp; S.ebe = ebe; S.ystar = ystar; S.tfpE = tfp;
+    S.rr = lend - 0.3 * (dpi - dpE - dpInd); S.rrl = rl - 0.3 * (dpi - dpE - dpInd); S.pm = pm; S.comp = comp; S.ebe = ebe; S.ystar = ystar; S.tfpE = tfpP;
     prev = { C: B.C[t] + c, Ie: B.Ie[t] + dIe, X: B.X[t] + dX, M: B.M[t] + dM, Yr, paDev };
   }
   return R;
@@ -1109,7 +1173,7 @@ function multipliers(P) {
     { nom: 'Demande mondiale, −1 %', v: pil('wd', -1) }
   ];
 }
-const API = { YEARS, N, D, SECTORS, TOURISM, SIZES, TRANSV, BRANCHES, REC_LABELS, DEP_LABELS, PARAMS, LEVERS, LEV, CUSTOM_CH, ASSIETTES, ASS, assInfo, MICRO, SHOCKS, SHOCK_GROUPS, PILOT, defaultParams, baseline, buildImpulses, simulate, run, runBand, multipliers, newImp };
+const API = { YEARS, N, D, SECTORS, TOURISM, SIZES, TRANSV, BRANCHES, REC_LABELS, DEP_LABELS, PARAMS, LEVERS, LEV, CUSTOM_CH, ASSIETTES, ASS, assInfo, MICRO, SHOCKS, SHOCK_GROUPS, SEC_PRESETS, PILOT, defaultParams, baseline, buildImpulses, simulate, run, runBand, multipliers, newImp };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.ENGINE = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
