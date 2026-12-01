@@ -226,7 +226,16 @@ const PARAMS = [
   ['partPass', 'Partenaires : part d\'une hausse de leur coût du travail qui passe dans leurs prix', 0.55, 0, 1, 0.05, 'Extérieur', 0, 'Même valeur que pour la France'],
   ['smicHi', 'SMIC : élasticité de l\'emploi peu qualifié au-delà de +15 %', 0.3, 0, 1, 0.05, 'Emploi', 0, 'L\'estimation retenue pour le SMIC vaut pour des hausses modérées ; au-delà, de plus en plus de salariés sont concernés'],
   ['taxSat', 'Impôts sur le capital et les hauts revenus : rendement qui plafonne aux fortes doses', 1, 0, 1, 1, 'Limites', 0, '1 : oui. 0 : chaque euro voté rentre'],
-  ['credServ', 'Dépense en moins par euro d\'intérêts privés en plus', 0.3, 0, 1, 0.05, 'Dette privée et crédit', 0, 'Poids de la charge de la dette privée. N\'agit que si le crédit est activé']
+  ['credServ', 'Dépense en moins par euro d\'intérêts privés en plus', 0.3, 0, 1, 0.05, 'Dette privée et crédit', 0, 'Poids de la charge de la dette privée. N\'agit que si le crédit est activé'],
+  // chocs ajoutés le 1er décembre 2026
+  ['qeTerm', 'Rachats de dette par la BCE : baisse du taux à dix ans par point de PIB racheté (pt)', 0.05, 0, 0.15, 0.005, 'Chocs : BCE et Europe', 0, '0,5 point pour 10 % du PIB de la zone euro : milieu des estimations publiées pour les rachats de 2015 et de 2020 (0,3 à 1 point)'],
+  ['qeSpr', 'Rachats de dette par la BCE : baisse en plus de l\'écart France-Allemagne (pt par point de PIB)', 0.02, 0, 0.1, 0.005, 'Chocs : BCE et Europe', 0, 'Les rachats réduisent davantage les écarts entre pays (BCE, 2020). Convention : 0,2 point pour 10 % du PIB'],
+  ['qeEq', 'Rachats de dette par la BCE : hausse des actions (% par point de PIB)', 1.0, 0, 3, 0.1, 'Chocs : BCE et Europe', 0, 'Convention de la maquette'],
+  ['qeEur', 'Rachats de dette par la BCE : baisse de l\'euro (% par point de PIB)', 0.5, 0, 1.5, 0.05, 'Chocs : BCE et Europe', 0, 'Convention : 5 % pour 10 % du PIB, dans le bas des estimations pour 2015'],
+  ['tpiCap', 'Bouclier de la BCE : écart de taux toléré au-dessus de la référence (pt)', 0.5, 0, 3, 0.1, 'Chocs : BCE et Europe', 0, 'Au-delà, la BCE rachète de la dette française'],
+  ['tpiLeak', 'Bouclier de la BCE : part du dépassement qui passe quand même', 0.15, 0, 1, 0.05, 'Chocs : BCE et Europe', 0, 'Zéro : plafond parfaitement tenu'],
+  ['tpiRef', 'Refus de la BCE : multiplication des hausses de l\'écart de taux', 1.3, 1, 2, 0.05, 'Chocs : BCE et Europe', 0, 'Les marchés savent qu\'aucun acheteur ne viendra : convention de la maquette'],
+  ['defEU', 'Guerre en Europe : part du réarmement payée par des dons européens (%)', 0, 0, 100, 5, 'Chocs : BCE et Europe', 0, 'Zéro : tout est payé par la dette française. Les prêts européens (programme SAFE) comptent dans la dette française : ils restent à zéro ici']
 ].map(a => ({ id: a[0], label: a[1], def: a[2], min: a[3], max: a[4], step: a[5], group: a[6], simple: !!a[7], help: a[8], sw: !!a[9] }));
 const defaultParams = () => { const p = {}; PARAMS.forEach(x => p[x.id] = x.def); return p; };
 
@@ -297,9 +306,10 @@ function baseline(P) {
 }
 
 /* ---------- Accumulateur d'impulsions ---------- */
-const CH = ['G', 'Ig', 'pInd', 'pE', 'firmMargin', 'ucost', 'ieff', 'smic', 'lfs', 'tfp', 'nairu', 'jobs', 'gjobs', 'wd', 'pen', 'eur', 'spread', 'cspread', 'eq', 'cshock', 'ieshock', 'ihshock', 'xshock', 'kdes', 'ecb', 'conf', 'tariff', 'emp', 'wshock', 'defDem', 'tour', 'agri', 'tech', 'attr', 'isAmt', 'isGe', 'prodAmt', 'cotLowAmt', 'eduCum', 'mImp', 'idxw', 'hrs', 'csave', 'lfsA', 'Gw', 'ppbI', 'ppbD', 'wDE', 'wIT', 'wES', 'wUS', 'wCN'];
+const CH = ['G', 'Ig', 'pInd', 'pE', 'firmMargin', 'ucost', 'ieff', 'smic', 'lfs', 'tfp', 'nairu', 'jobs', 'gjobs', 'wd', 'pen', 'eur', 'spread', 'cspread', 'eq', 'cshock', 'ieshock', 'ihshock', 'xshock', 'kdes', 'ecb', 'conf', 'tariff', 'emp', 'wshock', 'defDem', 'tour', 'agri', 'tech', 'attr', 'isAmt', 'isGe', 'prodAmt', 'cotLowAmt', 'eduCum', 'mImp', 'idxw', 'hrs', 'csave', 'lfsA', 'Gw', 'ppbI', 'ppbD', 'wDE', 'wIT', 'wES', 'wUS', 'wCN', 'term', 'qe', 'tpi'];
 function newImp() {
-  const I = { hh: D.dec.rdb.map(() => Z()), hhA: Z(), hhR: Z(), bar: {}, rev: {}, spend: {}, sub: { etat: Z(), ct: Z(), secu: Z() }, br: {} };
+  const I = { hh: D.dec.rdb.map(() => Z()), hhA: Z(), hhR: Z(), bar: {}, rev: {}, spend: {}, sub: { etat: Z(), ct: Z(), secu: Z() }, br: {}, sec: {} };
+  SECTORS.forEach(s => I.sec[s.id] = Z()); // chocs propres à un secteur (% de sa valeur ajoutée), répartis ensuite pour que la somme redonne le PIB
   Object.keys(D.R0).forEach(k => I.rev[k] = Z()); Object.keys(D.S0).forEach(k => I.spend[k] = Z());
   BRANCHES.forEach(b => I.br[b.id] = Z()); CH.forEach(k => I[k] = Z());
   ['irR', 'irH', 'irSR', 'irSH', 'csR', 'csH', 'csSR', 'csSH'].forEach(k => I.bar[k] = D.dec.rdb.map(() => Z())); ['irAct', 'irTot', 'csAct', 'csTot'].forEach(k => I.bar[k] = Z());
@@ -536,6 +546,9 @@ function assInfo(m) {
 
 /* ---------- Chocs exogènes ---------- */
 const decay = (I, k, t0, v, r, n) => { for (let t = t0, x = v; t < N && (n === undefined || t < t0 + n); t++, x *= r) I[k][t] += x; };
+// profil donné année par année (f), puis le dernier facteur s'érode au rythme r
+const shape = (I, k, t0, v, f, r) => { for (let t = t0; t < N; t++) { const j = t - t0; I[k][t] += v * (j < f.length ? f[j] : f[f.length - 1] * Math.pow(r, j - f.length + 1)); } };
+const nx = t => Math.pow(1.03, t - 1); // montants en euros courants : croissance nominale approchée depuis 2027
 // Rendement plafonné : jusqu'à m0 Md€ l'impôt rentre en entier ; au-delà il tend vers un plafond smax (évitement, départs, assiette qui fond)
 const sat = (u, m0, smax, P) => (!P.taxSat || u <= m0) ? u : m0 + (smax - m0) * (1 - Math.exp(-(u - m0) / (smax - m0)));
 const SHOCKS = [
@@ -547,8 +560,63 @@ const SHOCKS = [
   { id: 'pandemie', glob: 1, nom: 'Pandémie', desc: 'Confinements et arrêt d\'activité', lv: ['Courte', 'Sévère', 'Type 2020'], fx: (I, t, i) => { const c = [3, 6.5, 11][i]; decay(I, 'cshock', t, -c, 0.3, 2); decay(I, 'ieshock', t, -[3, 7, 12][i], 0.3, 2); decay(I, 'xshock', t, -[4, 8, 15][i], 0.3, 3); decay(I, 'tour', t, -[15, 35, 60][i], 0.4, 3); decay(I, 'tfp', t, -[0.3, 0.6, 1.2][i], 0.5); decay(I, 'emp', t, [150, 450, 900][i], 0.35, 3); const s = [10, 25, 45][i], a = [15, 40, 90][i]; for (let k = 0; k < 2 && t + k < N; k++) { const f = k ? 0.3 : 1, A = acc(I, t + k); A.spend('presta', s * f, { secu: 1 }, { mal: 1 }); A.add('G', s * f); A.spend('subv', a * f); A.add('firmMargin', a * f * 0.5); A.hh(dc.wages, a * f * 0.5, 1); } } },
   { id: 'ia', glob: 1, nom: 'Choc de productivité (IA)', desc: 'Gains de productivité rapides, emplois déplacés', lv: ['+0,3 pt/an', '+0,6 pt/an', '+1,2 pt/an'], fx: (I, t, i) => { const g = [0.3, 0.6, 1.2][i]; for (let k = t; k < N; k++) { I.tfp[k] += g * Math.min(5, k - t + 1); I.tech[k] += 3 * g * Math.min(5, k - t + 1); I.ieff[k] += [1, 2, 4][i] * Math.max(0, 1 - (k - t) / 6); I.nairu[k] += [0.2, 0.4, 0.8][i] * Math.max(0, 1 - Math.abs(k - t - 2) / 4); } } },
   { id: 'demo', nom: 'Choc démographique', desc: 'Vieillissement accéléré, pénurie d\'actifs', lv: ['Modéré', 'Marqué', 'Fort'], fx: (I, t, i) => { const g = [0.2, 0.4, 0.8][i]; for (let k = t; k < N; k++) { const n = Math.min(5, k - t + 1); I.lfs[k] -= g * n; const A = acc(I, k); A.spend('presta', [1.5, 3, 6][i] * n, { secu: 1 }, { vie: .5, mal: .3, aut: .2 }); A.hh(dc.pens, [0.8, 1.6, 3.2][i] * n, 0); } } },
-  { id: 'climat', nom: 'Catastrophe climatique', desc: 'Destructions, récoltes perdues, reconstruction', lv: ['Régionale', 'Majeure', 'Extrême'], fx: (I, t, i) => { I.kdes[t] += [0.3, 0.8, 2.0][i]; decay(I, 'agri', t, -[5, 12, 25][i], 0.4); decay(I, 'tour', t, -[3, 8, 15][i], 0.5); decay(I, 'cshock', t, -[0.2, 0.6, 1.5][i], 0.3, 2); I.pInd[t] += [0.2, 0.5, 1.0][i]; decay(I, 'tfp', t, -[0.05, 0.15, 0.4][i], 0.9); const r = [5, 15, 40][i]; [0.4, 0.35, 0.25].forEach((f, k) => { if (t + k < N) { const A = acc(I, t + k); A.spend('invest', r * f, { etat: .6, ct: .4 }); A.add('Ig', r * f); I.ihshock[t + k] += [1, 3, 7][i] * f * 2; } }); } }
+  { id: 'climat', nom: 'Catastrophe climatique', desc: 'Destructions, récoltes perdues, reconstruction', lv: ['Régionale', 'Majeure', 'Extrême'], fx: (I, t, i) => { I.kdes[t] += [0.3, 0.8, 2.0][i]; decay(I, 'agri', t, -[5, 12, 25][i], 0.4); decay(I, 'tour', t, -[3, 8, 15][i], 0.5); decay(I, 'cshock', t, -[0.2, 0.6, 1.5][i], 0.3, 2); I.pInd[t] += [0.2, 0.5, 1.0][i]; decay(I, 'tfp', t, -[0.05, 0.15, 0.4][i], 0.9); const r = [5, 15, 40][i]; [0.4, 0.35, 0.25].forEach((f, k) => { if (t + k < N) { const A = acc(I, t + k); A.spend('invest', r * f, { etat: .6, ct: .4 }); A.add('Ig', r * f); I.ihshock[t + k] += [1, 3, 7][i] * f * 2; } }); } },
+  /* ----- Chocs ajoutés le 1er décembre 2026 ----- */
+  // BCE et marchés
+  { id: 'qe', glob: 1, g: 'BCE et marchés', nom: 'Rachats massifs de dette par la BCE (assouplissement quantitatif)', desc: 'La BCE achète de la dette publique de la zone euro pendant deux ans et la garde trois ans avant de la laisser s\'éteindre. Taux à dix ans et écart avec l\'Allemagne en baisse, actions en hausse, euro en baisse. Montant : stock acheté, en % du PIB de la zone euro. Se cumule avec le curseur « Rachats de dette par la BCE » du pilotage', lv: ['5 % du PIB', '10 % (type 2015)', '20 % (type 2020)'], fx: (I, t, i) => shape(I, 'qe', t, [5, 10, 20][i], [0.5, 1, 1, 1, 1], 0.88) },
+  { id: 'qt', glob: 1, g: 'BCE et marchés', nom: 'Revente accélérée de dette par la BCE', desc: 'La BCE réduit son portefeuille plus vite que prévu, en vendant des titres : effets inverses des rachats (taux longs et écart en hausse, actions en baisse, euro plus fort)', lv: ['3 % du PIB', '6 %', '10 %'], fx: (I, t, i) => shape(I, 'qe', t, -[3, 6, 10][i], [0.5, 1, 1, 1, 1], 0.9) },
+  { id: 'tpi', g: 'BCE et marchés', nom: 'Bouclier de la BCE contre une attaque des marchés', desc: 'À combiner avec « Attaque des marchés sur la dette ». La BCE plafonne l\'écart de taux de la France à 0,5 point au-dessus de la référence (réglable). « Sous conditions » : elle n\'intervient que l\'année qui suit un déficit sous 3 % ou un effort d\'au moins 0,5 point de PIB, comme l\'exige le vrai bouclier (TPI, 2022). « Refus » : elle annonce qu\'elle n\'interviendra pas, et les marchés poussent l\'écart 30 % plus haut', lv: ['Sous conditions', 'Sans condition', 'Refus'], fx: (I, t, i) => { for (let k = t; k < N; k++) I.tpi[k] = i + 1; } },
+  // Finance et crédit
+  { id: 'immo', g: 'Finance et crédit', nom: 'Krach immobilier', desc: 'Baisse des prix des logements en euros constants, étalée sur trois ans, puis lente remontée. Construction en recul, ménages moins riches, droits de mutation en baisse pour les départements (15 Md€ par an), banques plus prudentes. Repère : à Paris, environ un tiers de baisse entre 1991 et 1997', lv: ['−10 %', '−20 %', '−30 %'], fx: (I, t, i) => { const h = [10, 20, 30][i], f = [0.4, 0.8, 1, 0.95];
+    for (let k = t; k < N; k++) { const j = k - t, fk = j < f.length ? f[j] : f[f.length - 1] * Math.pow(0.95, j - f.length + 1);
+      const fi = [0.4, 0.8, 1, 0.8, 0.6][j] !== undefined ? [0.4, 0.8, 1, 0.8, 0.6][j] : 0.6 * Math.pow(0.7, j - 4); // la construction repart avant les prix
+      I.ihshock[k] -= 0.6 * h * fi; I.cshock[k] -= 0.04 * h * fk; I.sec.finimmo[k] -= 0.1 * h * fk; acc(I, k).rev('cap', -15 * h / 100 * fk * nx(k), { ct: 1 }); }
+    decay(I, 'cspread', t, 0.02 * h, 0.6); decay(I, 'eq', t, -0.4 * h, 0.6); decay(I, 'conf', t, 0.01 * h, 0.6); } },
+  { id: 'banque', g: 'Finance et crédit', nom: 'Crise bancaire et resserrement du crédit', desc: 'Les banques prêtent moins et plus cher, surtout aux PME, aux TPE et pour le logement. L\'État recapitalise (dette en plus, remboursée au rythme de 10 % par an) et prend une partie des pertes. Différent de la panique boursière, qui porte sur les prix des actions. Repères : Crédit suisse et banques américaines en 2023, crise de 2008 et Dexia', lv: ['Tensions (type 2023)', 'Crise (type 2008)', 'Crise systémique'], fx: (I, t, i) => {
+    decay(I, 'cspread', t, [0.4, 1.5, 3][i], 0.6); decay(I, 'ieshock', t, -[1, 4, 8][i], 0.5); decay(I, 'ihshock', t, -[1, 5, 10][i], 0.5); decay(I, 'conf', t, [0.2, 0.6, 1.2][i], 0.6);
+    decay(I, 'eq', t, -[8, 25, 40][i], 0.6); decay(I, 'spread', t, [0.05, 0.3, 0.7][i], 0.6); decay(I, 'wd', t, -[0, 1, 2.5][i], 0.5); decay(I.sec, 'finimmo', t, -[1, 4, 8][i], 0.7);
+    I.ppbD[t] += [0, 20, 60][i]; const l = [0, 2, 8][i]; if (l) [1, 0.5].forEach((f, k) => { if (t + k < N) acc(I, t + k).spend('autres', l * f, { etat: 1 }); }); } },
+  // Commerce mondial
+  { id: 'tarUS', glob: 1, g: 'Commerce mondial', nom: 'Hausse des droits de douane américains', desc: 'Droits en plus des 15 % de l\'accord de juillet 2025, exemptions de l\'aéronautique et de la pharmacie levées. Les États-Unis achètent environ 8 % des biens exportés par la France (48,6 Md€ en 2024). Les exportateurs absorbent une partie du droit sur leurs marges. Pas de riposte européenne : pour l\'ajouter, voir « Guerre commerciale »', lv: ['+10 pts', '+25 pts', '+50 pts'], fx: (I, t, i) => {
+    decay(I, 'xshock', t, -[0.6, 1.4, 2.5][i], 0.92); decay(I, 'wd', t, -[0.2, 0.5, 1][i], 0.7); decay(I, 'ieshock', t, -[0.4, 0.8, 1.6][i], 0.5); decay(I, 'eq', t, -[3, 6, 12][i], 0.6); decay(I, 'firmMargin', t, -[1.5, 3.5, 6][i], 0.92);
+    decay(I.sec, 'luxe', t, -[2, 5, 9][i], 0.9); decay(I.sec, 'aero', t, -[2, 5, 10][i], 0.9); decay(I.sec, 'agri', t, -[0.5, 1, 2][i], 0.9); } },
+  { id: 'tarCN', g: 'Commerce mondial', nom: 'Hausse des droits de douane chinois', desc: 'La Chine taxe les produits français. Elle achète 4 % des biens exportés par la France : aéronautique, luxe, cosmétiques, boissons, produits agricoles. Repères : droits sur le cognac (juillet 2025) et sur le porc (décembre 2025). Le niveau le plus fort gèle aussi les commandes d\'Airbus', lv: ['Ciblés (cognac, porc, lait)', '+25 pts sur tout', 'Rupture (+60 pts)'], fx: (I, t, i) => {
+    decay(I, 'xshock', t, -[0.1, 0.65, 1.8][i], 0.92); decay(I, 'eq', t, -[1, 5, 12][i], 0.6); decay(I, 'ieshock', t, -[0, 0.5, 1.2][i], 0.5); decay(I, 'firmMargin', t, -[0.3, 2, 4][i], 0.92);
+    decay(I.sec, 'agri', t, -[1.5, 2, 4][i], 0.9); decay(I.sec, 'luxe', t, -[0.5, 4, 10][i], 0.9); decay(I.sec, 'aero', t, -[0, 2, 10][i], 0.9); } },
+  { id: 'chine', glob: 1, g: 'Commerce mondial', nom: 'Afflux de produits chinois à bas prix', desc: 'Les surcapacités chinoises s\'écoulent en Europe : voitures électriques, acier, chimie, machines. Les prix baissent, mais l\'industrie et l\'automobile perdent des parts de marché, en France comme chez ses voisins. Repère : la Chine fournit environ un dixième des biens importés par la France ; déficit bilatéral de 47 Md€ en 2024', lv: ['Ciblé (voitures, acier)', 'Large', 'Massif'], fx: (I, t, i) => {
+    shape(I, 'mImp', t, [5, 12, 25][i], [0.4, 0.75, 1], 0.97); shape(I, 'pInd', t, -[0.1, 0.25, 0.5][i], [0.4, 0.75, 1], 1);
+    for (let k = t; k < Math.min(N, t + 4); k++) I.wCN[k] -= [1, 2, 4][i];
+    shape(I.sec, 'auto', t, -[3, 8, 15][i], [0.4, 0.75, 1], 0.95); shape(I.sec, 'indus', t, -[0.8, 2, 4][i], [0.4, 0.75, 1], 0.95); decay(I, 'ieshock', t, -[0.3, 0.8, 1.6][i], 0.6); } },
+  { id: 'appro', glob: 1, g: 'Commerce mondial', nom: 'Rupture d\'approvisionnement', desc: 'Pénurie de semi-conducteurs, de métaux ou de composants : la production s\'arrête faute de pièces et les prix montent. Automobile, aéronautique, tech et industrie d\'abord. Repère : 2021-2022. Le niveau le plus fort suppose un blocus de Taïwan', lv: ['Pénuries ciblées', 'Type 2021-2022', 'Blocus de Taïwan'], fx: (I, t, i) => {
+    decay(I, 'tfp', t, -[0.3, 0.8, 2.5][i], 0.4); shape(I, 'pInd', t, [0.4, 1.2, 3][i], [0.6, 1], 1); decay(I, 'xshock', t, -[0.5, 1.5, 5][i], 0.4); decay(I, 'ieshock', t, -[0.5, 1.5, 5][i], 0.5);
+    decay(I, 'eq', t, -[3, 8, 25][i], 0.6); decay(I, 'wd', t, -[0.3, 1, 4][i], 0.5); decay(I, 'conf', t, [0, 0.2, 1][i], 0.5);
+    decay(I.sec, 'auto', t, -[5, 12, 30][i], 0.4); decay(I.sec, 'aero', t, -[2, 6, 15][i], 0.4); decay(I.sec, 'tech', t, -[2, 5, 15][i], 0.5); decay(I.sec, 'indus', t, -[1, 2, 5][i], 0.4); } },
+  // France
+  { id: 'social', g: 'France', nom: 'Grand mouvement social', desc: 'Une partie de la production est perdue l\'année du mouvement, puis en partie rattrapée l\'année suivante. Gilets jaunes : 10 Md€ par an de mesures pour les ménages modestes à partir de l\'année suivante, comme en décembre 2018. Mai 68 : trois à cinq semaines de grève, puis hausse des salaires et du SMIC. À Grenelle : salaires +10 à 15 %, SMIG +35 % ; transposé ici à salaires +6 % et SMIC +10 %, car le SMIC actuel est bien plus proche des autres salaires que le SMIG de 1968', lv: ['Grève longue (1995, 2019)', 'Révolte type Gilets jaunes', 'Grève générale type Mai 68'], fx: (I, t, i, P) => {
+    const nxt = (k, v) => { if (t + 1 < N) I[k][t + 1] += v; };
+    if (i === 0) { I.cshock[t] -= 0.25; I.xshock[t] -= 0.3; I.ieshock[t] -= 0.3; I.tour[t] -= 2; nxt('cshock', 0.1); nxt('xshock', 0.1); }
+    if (i === 1) { I.cshock[t] -= 0.4; I.tour[t] -= 5; I.conf[t] += 0.2; for (let k = t + 1; k < N; k++) { const A = acc(I, k), m = 10 * nx(k) / nx(t + 1); A.spend('presta', m, { etat: 1 }); A.hh(dc.smic, m, 0.85); } }
+    if (i === 2) { I.cshock[t] -= 1.2; I.ieshock[t] -= 3; I.xshock[t] -= 2.5; I.tour[t] -= 8; I.tfp[t] -= 0.6; I.conf[t] += 0.6; decay(I, 'eq', t, -15, 0.5); decay(I, 'spread', t, 0.3, 0.5);
+      nxt('cshock', 0.8); nxt('ieshock', 2); nxt('xshock', 2);
+      for (let k = t; k < N; k++) { I.wshock[k] += k === t ? 3 : 6; LEV.smic.fx(acc(I, k), k === t ? 5 : 10, P, { idx: nx(k), r: 1, sup: 1 }); } } } },
+  { id: 'desep', g: 'France', nom: 'Les ménages puisent dans leur épargne', desc: 'Le taux d\'épargne des ménages, autour de 18 % du revenu, baisse. À −3 points, il revient à son niveau d\'avant 2020. La consommation repart sans dépense publique', lv: ['−1 pt', '−2 pts', '−3 pts'], fx: (I, t, i) => shape(I, 'conf', t, -[1, 2, 3][i], [0.6, 1, 1, 1], 0.85) },
+  { id: 'precau', g: 'France', nom: 'Les ménages épargnent par précaution', desc: 'Le taux d\'épargne, déjà élevé, monte encore : la consommation recule, les revenus aussi, et l\'épargne totale finit par moins monter que voulu (paradoxe de l\'épargne)', lv: ['+1 pt', '+2 pts', '+3 pts'], fx: (I, t, i) => shape(I, 'conf', t, [1, 2, 3][i], [0.7, 1, 0.8], 0.75) },
+  // Europe et géopolitique
+  { id: 'guerre', glob: 1, g: 'Europe et géopolitique', nom: 'Guerre en Europe et réarmement', desc: 'Dépenses de défense en plus, en points de PIB, atteintes en trois ans et payées par la dette française (part payée par des dons européens réglable en mode expert). Énergie plus chère, ménages inquiets, Bourse et tourisme en recul, demande européenne plus faible', lv: ['Tensions : +0,5 pt de PIB', 'Guerre aux portes de l\'UE : +1 pt', 'France engagée : +2 pts'], fx: (I, t, i, P) => {
+    const pts = [0.5, 1, 2][i];
+    for (let k = t; k < N; k++) { const f = Math.min(1, (k - t + 1) / 3), A = acc(I, k), c = { idx: nx(k), r: 1, sup: 1 }; LEV.def.fx(A, pts * 30.5 * f, P, c); if (P && P.defEU) A.rev('horspo', P.defEU / 100 * pts * 30.5 * f * c.idx, { etat: 1 }); }
+    decay(I, 'pen', t, [10, 30, 60][i], 0.6); decay(I, 'conf', t, [0.2, 0.5, 1][i], 0.6); decay(I, 'eq', t, -[5, 12, 25][i], 0.6); decay(I, 'wd', t, -[0.3, 1, 2.5][i], 0.6); decay(I, 'spread', t, [0, 0.1, 0.3][i], 0.7); decay(I, 'tour', t, -[2, 6, 15][i], 0.6); } },
+  { id: 'relance', glob: 1, g: 'Europe et géopolitique', nom: 'Plan de relance européen (emprunt commun)', desc: 'L\'Union européenne emprunte et verse des subventions : la France investit sans creuser sa dette. Versements étalés sur quatre ans ; les partenaires investissent aussi, ce qui soutient la demande. Le remboursement, après 2037, n\'est pas compté. Repère : plan de 2020, environ 40 Md€ de subventions pour la France', lv: ['20 Md€ pour la France', '40 Md€ (type 2020)', '100 Md€ (rapport Draghi)'], fx: (I, t, i) => {
+    const tot = [20, 40, 100][i];
+    for (let k = t; k < Math.min(N, t + 4); k++) { const A = acc(I, k), m = tot / 4; A.spend('invest', m, { etat: 0.6, ct: 0.4 }); A.add('Ig', m / nx(k)); A.rev('horspo', m, { etat: 0.6, ct: 0.4 }); I.wd[k] += [0.2, 0.4, 1][i]; }
+    shape(I, 'spread', t, -[0.05, 0.1, 0.2][i], [1, 1, 1, 1], 0.9); decay(I, 'eq', t, [1, 2, 4][i], 0.7); } },
+  { id: 'paix', glob: 1, g: 'Europe et géopolitique', nom: 'Paix en Ukraine et reconstruction', desc: 'Énergie moins chère, ménages rassurés, Bourse en hausse. Le niveau le plus fort ajoute la reconstruction (Banque mondiale, février 2026 : 588 milliards de dollars sur dix ans), avec des commandes pour l\'industrie européenne. Les dépenses de défense ne baissent pas', lv: ['Cessez-le-feu fragile', 'Paix durable', 'Paix et reconstruction'], fx: (I, t, i) => {
+    decay(I, 'pen', t, -[4, 10, 12][i], 0.85); decay(I, 'conf', t, -[0.1, 0.25, 0.3][i], 0.6); decay(I, 'eq', t, [2, 5, 8][i], 0.7); decay(I, 'tour', t, [0.5, 1, 2][i], 0.7);
+    shape(I, 'wd', t, [0, 0.2, 0.8][i], [0.5, 1, 1, 1, 1], 0.7); shape(I.sec, 'indus', t, [0, 0.3, 1.5][i], [0.5, 1, 1, 1, 1], 0.7); shape(I.sec, 'constr', t, [0, 0.2, 1][i], [0.5, 1, 1, 1, 1], 0.7); } }
 ];
+const SH_G = { energie: 'Monde et énergie', recession: 'Monde et énergie', pandemie: 'Monde et énergie', commerce: 'Commerce mondial', dette: 'BCE et marchés', panique: 'Finance et crédit', ia: 'Long terme', demo: 'Long terme', climat: 'Long terme' };
+SHOCKS.forEach(s => { if (!s.g) s.g = SH_G[s.id]; });
+const SHOCK_GROUPS = ['Monde et énergie', 'Commerce mondial', 'BCE et marchés', 'Finance et crédit', 'France', 'Europe et géopolitique', 'Long terme'];
 const PILOT = [
   { id: 'ecb', nom: 'Taux de dépôt de la BCE', unit: '%', min: 0, max: 7, step: 0.25, def: null, abs: 'ecbBase' },
   { id: 'spread', nom: 'Écart de taux France-Allemagne, choc', unit: 'pts', min: -1, max: 5, step: 0.1, def: 0 },
@@ -559,6 +627,7 @@ const PILOT = [
   { id: 'tfp', nom: 'Productivité, choc de niveau', unit: '%', min: -5, max: 8, step: 0.25, def: 0 },
   { id: 'conf', nom: 'Taux d\'épargne des ménages, choc', unit: 'pts', min: -4, max: 6, step: 0.25, def: 0 },
   { id: 'wshock', nom: 'Salaires du privé, choc de niveau', unit: '%', min: -5, max: 10, step: 0.5, def: 0 },
+  { id: 'qe', nom: 'Rachats de dette par la BCE (stock en plus, % du PIB de la zone euro)', unit: '% PIB', min: -10, max: 30, step: 1, def: 0 },
   { id: 'wDE', part: 1, pays: 'Allemagne', nom: 'Allemagne : hausse annuelle du coût du travail', unit: '% par an', min: 0, max: 8, step: 0.1, def: null, abs: 'wDE0' },
   { id: 'wIT', part: 1, pays: 'Italie', nom: 'Italie : hausse annuelle du coût du travail', unit: '% par an', min: 0, max: 8, step: 0.1, def: null, abs: 'wIT0' },
   { id: 'wES', part: 1, pays: 'Espagne', nom: 'Espagne : hausse annuelle du coût du travail', unit: '% par an', min: 0, max: 8, step: 0.1, def: null, abs: 'wES0' },
@@ -660,6 +729,8 @@ function buildImpulses(P, B, prog, shocks, pilot, scen) {
     const t0 = Math.max(1, ((pilot.from && pilot.from[p.id]) || 2027) - 2026);
     for (let t = t0; t < N; t++) I[p.id][t] += dv;
   });
+  // rachats de dette par la BCE : traduits en taux longs, écart de taux, actions et euro
+  for (let t = 1; t < N; t++) { const q = I.qe[t]; if (!q) continue; I.term[t] -= P.qeTerm * q; I.spread[t] -= P.qeSpr * q; I.eq[t] += P.qeEq * q; I.eur[t] -= P.qeEur * q; }
   I.mkt = F.mkt; I.mktAsym = F.cpt;
   return I;
 }
@@ -668,7 +739,7 @@ function buildImpulses(P, B, prog, shocks, pilot, scen) {
 function simulate(P, B, I, opt) {
   opt = opt || {};
   const R = { years: YEARS };
-  const V = ['y', 'gdpG', 'gdpN', 'infl', 'u', 'empK', 'solde', 'def', 'debt', 'debtMd', 'int', 'intPct', 'prim', 'pa', 'paLvl', 'bal', 's80', 'oat', 'spread', 'ecb', 'cac', 'wageG', 'margin', 'potG', 'gapV', 'po', 'depPct', 'recMd', 'depMd', 'cG', 'ieG', 'xG', 'mG', 'ystar', 'p', 'dU', 'dE', 'rdbA', 'rdbR', 'tourVa', 'tourEmp', 'sanction', 'npe', 'xRev', 'xSp', 'effort', 'pen', 'pht', 'ca', 'intExt', 'sfHh', 'sfFirm', 'sfRow', 'wsh', 'dHh', 'dFirm', 'dPriv', 'credFlow'];
+  const V = ['y', 'gdpG', 'gdpN', 'infl', 'u', 'empK', 'solde', 'def', 'debt', 'debtMd', 'int', 'intPct', 'prim', 'pa', 'paLvl', 'bal', 's80', 'oat', 'spread', 'ecb', 'cac', 'wageG', 'margin', 'potG', 'gapV', 'po', 'depPct', 'recMd', 'depMd', 'cG', 'ieG', 'xG', 'mG', 'ystar', 'p', 'dU', 'dE', 'rdbA', 'rdbR', 'tourVa', 'tourEmp', 'sanction', 'npe', 'xRev', 'xSp', 'effort', 'pen', 'pht', 'ca', 'intExt', 'sfHh', 'sfFirm', 'sfRow', 'wsh', 'dHh', 'dFirm', 'dPriv', 'credFlow', 'tpi'];
   V.forEach(k => R[k] = Z());
   R.dec = D.dec.rdb.map(() => Z()); R.sub = {}; ['etat', 'ct', 'secu'].forEach(k => R.sub[k] = { dep: Z(), rec: Z(), solde: Z() });
   R.br = {}; BRANCHES.forEach(b => R.br[b.id] = { dep: Z(), solde: Z() });
@@ -708,8 +779,12 @@ function simulate(P, B, I, opt) {
     const lam = P.demLed || 0; // 0 : l'offre fixe le potentiel ; 1 : le potentiel suit la demande
     const kap = P.kappaS + lam * (P.kappa - P.kappaS), kapD = P.kappaS + lam * (P.multNorm - P.kappaS), ev = P.evict * (1 - lam); // multiplicateurs : plus faibles en lecture offre
     const amp = Math.exp(P.mktConv * Math.max(0, S.debtLvl - P.mktBase)); // marchés plus nerveux quand la dette est haute
-    const sBase = (P.sDebt * S.debtR + P.sDef * S.defR) * amp, spreadDev = sBase * (I.mktAsym && sBase < 0 ? 1 / (I.mkt || 1) : (I.mkt || 1)) + I.spread[t] + sancSpread + lam * P.extSpread * Math.max(0, -S.caDev);
-    const rl = P.passLong * ecbDev + spreadDev + P.fisher * S.dpi, rs = ecbDev; // le taux long compense une part de l'inflation
+    const sBase = (P.sDebt * S.debtR + P.sDef * S.defR) * amp; let spreadDev = sBase * (I.mktAsym && sBase < 0 ? 1 / (I.mkt || 1) : (I.mkt || 1)) + I.spread[t] + sancSpread + lam * P.extSpread * Math.max(0, -S.caDev);
+    // bouclier de la BCE (1 : sous conditions, 2 : sans condition, 3 : refus annoncé)
+    const tpi = I.tpi[t]; let tpiOn = 0;
+    if (tpi === 3 && spreadDev > 0) spreadDev *= P.tpiRef;
+    else if ((tpi === 2 || (tpi === 1 && S.euOk)) && spreadDev > P.tpiCap) { spreadDev = P.tpiCap + P.tpiLeak * (spreadDev - P.tpiCap); tpiOn = 1; }
+    const rl = P.passLong * ecbDev + spreadDev + P.fisher * S.dpi + I.term[t], rs = ecbDev; // le taux long compense une part de l'inflation
     const lend = 0.5 * rs + 0.5 * rl + I.cspread[t];
     const wd = I.wd[t] - P.ecbWd * 0.5 * (I.ecb[t] + I.ecb[t - 1]);
     const eur = I.eur[t] + P.ecbEur * ecbDev;
@@ -939,6 +1014,7 @@ function simulate(P, B, I, opt) {
       let v = s.cyc * (s.L[0] * devs[0] + s.L[1] * devs[1] + s.L[2] * devs[2] + s.L[5] * devs[5]) + s.L[3] * devs[3] + s.L[4] * devs[4] * 0.5;
       v += s.en * I.pen[t] + s.r * lend;
       if (s.id === 'def') v += I.defDem[t] * 0.55 / (s.va / 100 * Yb) * 100 - (s.L[3] * devs[3] + s.L[4] * devs[4] * 0.5) * (I.defDem[t] ? 0.5 : 0);
+      v += I.sec[s.id][t];
       if (s.id === 'agri') v += I.agri[t];
       if (s.id === 'tech') v += I.tech[t];
       if (s.id === 'hr') v += 0.5 * I.tour[t]; if (s.id === 'transp') v += 0.12 * I.tour[t];
@@ -990,7 +1066,11 @@ function simulate(P, B, I, opt) {
     let sancNext = 0;
     if (opt.sanctions && t >= 2 && R.def[t] > 3 && R.effort[t] < 0.5) { sancNext = 1; }
     if (S.sanc) { al.push({ lvl: 'crit', txt: 'Sanctions européennes appliquées : amende et hausse de l\'écart de taux' }); R.sanction[t] = 1; }
+    if (tpiOn) al.push({ lvl: 'warn', txt: 'La BCE rachète de la dette française pour contenir l\'écart de taux (bouclier activé)' });
+    else if (tpi === 1 && !S.euOk && spreadDev > P.tpiCap) al.push({ lvl: 'crit', txt: 'Bouclier de la BCE refusé : règles budgétaires européennes non respectées l\'année précédente' });
+    R.tpi[t] = tpiOn;
     // ----- État suivant
+    S.euOk = !(R.def[t] > 3 && R.effort[t] < 0.5); // condition du bouclier pour l'année suivante
     S.sanc = sancNext; S.cD = cDn.slice(); S.cO = cOth; S.c = c; S.ie = ie; S.ih = ih; S.x = x; S.p = p; S.pht = pht; S.pEc += dpE; S.w = w; S.e = e; S.jd = jd; S.k = k; S.kpub = kpub; S.hyst = hyst;
     S.DhDev = DhDev; S.DfDev = DfDev; S.rH = rH; S.rF = rF;
     S.part = partNow; S.hOut = hOut; S.keep = keepPct; S.tarE = tarE; S.pp = pp; S.ulc = ulcNow; S.debtLvl = R.debt[t]; S.nh = S.nh + lam * P.demNairu * (du - nairu - S.nh); S.caDev = R.ca[t] - (B.bal[t] + otherInc - nrS * B.int[t] / B.Yn[t] * 100);
@@ -1029,7 +1109,7 @@ function multipliers(P) {
     { nom: 'Demande mondiale, −1 %', v: pil('wd', -1) }
   ];
 }
-const API = { YEARS, N, D, SECTORS, TOURISM, SIZES, TRANSV, BRANCHES, REC_LABELS, DEP_LABELS, PARAMS, LEVERS, LEV, CUSTOM_CH, ASSIETTES, ASS, assInfo, MICRO, SHOCKS, PILOT, defaultParams, baseline, buildImpulses, simulate, run, runBand, multipliers, newImp };
+const API = { YEARS, N, D, SECTORS, TOURISM, SIZES, TRANSV, BRANCHES, REC_LABELS, DEP_LABELS, PARAMS, LEVERS, LEV, CUSTOM_CH, ASSIETTES, ASS, assInfo, MICRO, SHOCKS, SHOCK_GROUPS, PILOT, defaultParams, baseline, buildImpulses, simulate, run, runBand, multipliers, newImp };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.ENGINE = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
