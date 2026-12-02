@@ -87,17 +87,17 @@ const BRANCHES = [
   { id: 'une', nom: 'Assurance chômage (Unédic)' }, { id: 'comp', nom: 'Retraites complémentaires' }
 ];
 const REC_LABELS = { tva: 'TVA', ir: 'Impôt sur le revenu', csg: 'CSG-CRDS', cot: 'Cotisations sociales', is: 'Impôt sur les sociétés', prod: 'Impôts de production', acc: 'Accises (énergie, tabac, alcool)', cap: 'Fiscalité du patrimoine', autres: 'Autres prélèvements', horspo: 'Recettes hors prélèvements' };
-const DEP_LABELS = { presta: 'Prestations sociales', salaires: 'Masse salariale publique', fonct: 'Fonctionnement', invest: 'Investissement public', interets: 'Charge d\'intérêts', subv: 'Aides aux entreprises', autres: 'Autres dépenses' };
+const DEP_LABELS = { presta: 'Prestations sociales', salaires: 'Masse salariale publique', fonct: 'Fonctionnement', invest: 'Investissement public', interets: "Charge d'intérêts", subv: 'Aides aux entreprises', autres: 'Autres dépenses' };
 
 /* ---------- Paramètres ---------- */
 const PARAMS = [
   // id, libellé, défaut, min, max, pas, groupe, simple?, aide
   ['g2027', 'Croissance 2027 de référence (%)', 0.8, -1, 2.5, 0.1, 'Référence', 1, 'Budget : 1,0 · Banque de France : 0,9 · Crédit Agricole : 0,8 · OFCE : 0,7'],
   ['pi2027', 'Inflation 2027 de référence (%)', 1.8, 0, 5, 0.1, 'Référence', 1, 'Hypothèse du budget : 1,8'],
-  ['lfg', 'Population active, croissance (%/an)', 0.1, -0.5, 1, 0.05, 'Moteur de long terme', 1, 'Démographie, taux d\'activité, immigration'],
+  ['lfg', 'Population active, croissance (%/an)', 0.1, -0.5, 1, 0.05, 'Moteur de long terme', 1, "Démographie, taux d'activité, immigration"],
   ['prodG', 'Productivité, gains tendanciels (%/an)', 0.9, -0.5, 2.5, 0.05, 'Moteur de long terme', 1, 'Avec la population active, donne la croissance potentielle'],
-  ['penTrend', 'Prix réel de l\'énergie dans la référence (%/an dès 2028)', 0, -10, 15, 0.5, 'Moteur de long terme', 1, 'Zéro : énergie stable au niveau de 2027'],
-  ['enPot', 'Sensibilité du potentiel à l\'énergie (% de PIB pour +10 % de prix durable)', 0.15, 0, 2, 0.05, 'Moteur de long terme', 1, 'Vision standard : 0,1 à 0,2 · thèse de l\'énergie facteur central : 1 et plus'],
+  ['penTrend', "Prix réel de l'énergie dans la référence (%/an dès 2028)", 0, -10, 15, 0.5, 'Moteur de long terme', 1, 'Zéro : énergie stable au niveau de 2027'],
+  ['enPot', "Sensibilité du potentiel à l'énergie (% de PIB pour +10 % de prix durable)", 0.15, 0, 2, 0.05, 'Moteur de long terme', 1, "Vision standard : 0,1 à 0,2 · thèse de l'énergie facteur central : 1 et plus"],
   ['nairu', 'Chômage structurel (%)', 7.8, 5, 10, 0.1, 'Référence', 1, ''],
   ['gDep', 'Tendance de la dépense primaire en volume (%/an)', 1.1, -1, 3, 0.1, 'Référence', 1, 'À politique inchangée, après 2027'],
   ['bund', 'Taux allemand à 10 ans (%)', 3.5, 0, 7, 0.1, 'Référence', 0, ''],
@@ -108,30 +108,30 @@ const PARAMS = [
   ['gap2026', 'Écart de production 2026 (% du potentiel)', -0.9, -4, 2, 0.1, 'Référence', 0, ''],
   ['gapClose', 'Rattrapage spontané vers le potentiel (vitesse)', 0.3, 0, 1, 0.05, 'Moteur de long terme', 1, 'Zéro : pas de rattrapage sans demande supplémentaire'],
   ['ondam', 'Tendance des dépenses maladie (%/an, valeur)', 3.3, 1, 5, 0.1, 'Référence', 0, ''],
-  ['kappa', 'Coefficient multiplicateur', 1.3, 0.3, 2.5, 0.05, 'Demande', 1, 'Amplifie les tours suivants : la part redépensée des revenus que l\'activité crée, la même pour tous les dixièmes, et l\'investissement des entreprises. Ne change pas le premier tour, fixé par la propension de chaque dixième. S\'applique en entier à la lecture demande ; le résultat central fait la moyenne avec la lecture offre, qui a son propre coefficient'],
+  ['kappa', 'Coefficient multiplicateur', 1.3, 0.3, 2.5, 0.05, 'Demande', 1, "Amplifie les tours suivants : la part redépensée des revenus que l'activité crée, la même pour tous les dixièmes, et l'investissement des entreprises. Ne change pas le premier tour, fixé par la propension de chaque dixième. S'applique en entier à la lecture demande ; le résultat central fait la moyenne avec la lecture offre, qui a son propre coefficient"],
   ['multSep', 'Coefficient multiplicateur commun à tous les dixièmes', 1, 0, 1, 1, 'Multiplicateurs', 0, '0 : ancienne façon, où le coefficient rapprochait de 100 % la propension de chaque dixième', 1],
   ['multNorm', 'Coefficient multiplicateur : valeur de référence', 1.15, 0.5, 2, 0.05, 'Multiplicateurs', 0, 'Valeur du coefficient pour laquelle chaque dixième dépense exactement sa propension'],
-  ['mpcScale', 'Propension à consommer (ajustement)', 1.0, 0.5, 1.2, 0.05, 'Demande', 1, 'Part d\'un euro de revenu en plus que chaque dixième dépense dans l\'année : de 98 % pour le dixième le plus modeste à 28 % pour le plus aisé, avant ajustement, et jamais plus de 100 %. Joue au premier tour comme aux suivants'],
+  ['mpcScale', 'Propension à consommer (ajustement)', 1.0, 0.5, 1.2, 0.05, 'Demande', 1, "Part d'un euro de revenu en plus que chaque dixième dépense dans l'année : de 98 % pour le dixième le plus modeste à 28 % pour le plus aisé, avant ajustement, et jamais plus de 100 %. Joue au premier tour comme aux suivants"],
   ['mc', 'Contenu en importations de la consommation', 0.2, 0.1, 0.45, 0.01, 'Demande', 1, 'Fuite par les importations'],
-  ['mi', 'Contenu en importations de l\'investissement', 0.34, 0.1, 0.6, 0.01, 'Demande', 0, ''],
+  ['mi', "Contenu en importations de l'investissement", 0.34, 0.1, 0.6, 0.01, 'Demande', 0, ''],
   ['mg', 'Contenu en importations de la dépense publique', 0.10, 0.02, 0.3, 0.01, 'Demande', 0, ''],
   ['mx', 'Contenu en importations des exportations', 0.30, 0.1, 0.5, 0.01, 'Demande', 0, ''],
-  ['lamC', 'Vitesse d\'ajustement de la consommation', 0.75, 0.3, 1, 0.05, 'Demande', 0, 'Valeur moyenne : les trois premiers dixièmes dépensent dans l\'année, les derniers lissent sur plusieurs années'],
+  ['lamC', "Vitesse d'ajustement de la consommation", 0.75, 0.3, 1, 0.05, 'Demande', 0, "Valeur moyenne : les trois premiers dixièmes dépensent dans l'année, les derniers lissent sur plusieurs années"],
   ['sigC', 'Sensibilité de la consommation au taux réel (%/pt)', 0.25, 0, 1, 0.05, 'Demande', 0, ''],
   ['precaution', 'Épargne de précaution (% de conso par pt de chômage)', 0.35, 0, 1, 0.05, 'Demande', 0, ''],
   ['wealth', 'Effet de richesse (propension à consommer le patrimoine actions)', 0.01, 0, 0.06, 0.005, 'Demande', 0, ''],
-  ['acc1', 'Accélérateur d\'investissement', 1.3, 0.5, 2.5, 0.05, 'Demande', 0, ''],
-  ['rhoI', 'Inertie de l\'investissement', 0.4, 0, 0.8, 0.05, 'Demande', 0, ''],
-  ['aR', 'Sensibilité de l\'investissement au taux (%/pt, par an)', 0.9, 0, 2.5, 0.05, 'Taux et finance', 1, ''],
+  ['acc1', "Accélérateur d'investissement", 1.3, 0.5, 2.5, 0.05, 'Demande', 0, ''],
+  ['rhoI', "Inertie de l'investissement", 0.4, 0, 0.8, 0.05, 'Demande', 0, ''],
+  ['aR', "Sensibilité de l'investissement au taux (%/pt, par an)", 0.9, 0, 2.5, 0.05, 'Taux et finance', 1, ''],
   ['hR', 'Sensibilité du logement au taux (%/pt, par an)', 1.8, 0, 4, 0.1, 'Taux et finance', 0, ''],
-  ['aProf', 'Sensibilité de l\'investissement au taux de marge (%/pt)', 0.4, 0, 1.5, 0.05, 'Demande', 0, ''],
+  ['aProf', "Sensibilité de l'investissement au taux de marge (%/pt)", 0.4, 0, 1.5, 0.05, 'Demande', 0, ''],
   ['passLong', 'Transmission du taux BCE aux taux longs', 0.5, 0, 1, 0.05, 'Taux et finance', 1, ''],
-  ['sDebt', 'Sensibilité de l\'écart de taux à la dette (pts par pt de PIB)', 0.02, 0, 0.1, 0.005, 'Taux et finance', 1, ''],
-  ['sDef', 'Sensibilité de l\'écart de taux au déficit (pts par pt de PIB)', 0.10, 0, 0.4, 0.01, 'Taux et finance', 0, ''],
+  ['sDebt', "Sensibilité de l'écart de taux à la dette (pts par pt de PIB)", 0.02, 0, 0.1, 0.005, 'Taux et finance', 1, ''],
+  ['sDef', "Sensibilité de l'écart de taux au déficit (pts par pt de PIB)", 0.10, 0, 0.4, 0.01, 'Taux et finance', 0, ''],
   ['roll', 'Part de la dette refinancée chaque année', 0.13, 0.05, 0.3, 0.01, 'Taux et finance', 0, ''],
   ['shortShare', 'Part des refinancements à taux court', 0.2, 0, 0.5, 0.05, 'Taux et finance', 0, ''],
   ['ecbWd', 'Effet du taux BCE sur la demande étrangère (%/pt)', 0.5, 0, 1.5, 0.05, 'Taux et finance', 0, ''],
-  ['ecbEur', 'Effet du taux BCE sur l\'euro (%/pt)', 2.0, 0, 6, 0.25, 'Taux et finance', 0, ''],
+  ['ecbEur', "Effet du taux BCE sur l'euro (%/pt)", 2.0, 0, 6, 0.25, 'Taux et finance', 0, ''],
   ['eqR', 'Sensibilité des actions au taux long (%/pt)', 6, 0, 15, 0.5, 'Taux et finance', 0, ''],
   ['epsX', 'Élasticité-prix des exportations', 0.7, 0.1, 1.5, 0.05, 'Extérieur', 1, ''],
   ['epsM', 'Élasticité-prix des importations', 0.4, 0, 1.2, 0.05, 'Extérieur', 0, ''],
@@ -140,106 +140,106 @@ const PARAMS = [
   ['idxW', 'Indexation immédiate des salaires sur les prix', 0.3, 0, 1, 0.05, 'Prix et salaires', 0, ''],
   ['idxW2', 'Indexation retardée des salaires sur les prix', 0.4, 0, 1, 0.05, 'Prix et salaires', 0, ''],
   ['aUlc', 'Poids des coûts salariaux dans les prix', 0.55, 0.3, 0.8, 0.05, 'Prix et salaires', 0, ''],
-  ['aM', 'Poids des prix d\'importation dans les prix', 0.22, 0.1, 0.4, 0.01, 'Prix et salaires', 0, ''],
+  ['aM', "Poids des prix d'importation dans les prix", 0.22, 0.1, 0.4, 0.01, 'Prix et salaires', 0, ''],
   ['passTVA', 'Répercussion de la TVA dans les prix', 0.75, 0, 1, 0.05, 'Prix et salaires', 0, ''],
   ['smicDiff', 'Diffusion du SMIC au salaire moyen (pt par %)', 0.1, 0, 0.5, 0.01, 'Prix et salaires', 0, ''],
   ['idxPens', 'Indexation des pensions sur les prix', 1.0, 0, 1, 0.05, 'Prix et salaires', 0, ''],
   ['idxBen', 'Indexation des autres prestations', 0.9, 0, 1, 0.05, 'Prix et salaires', 0, ''],
   ['idxPub', 'Indexation des salaires publics', 0.3, 0, 1, 0.05, 'Prix et salaires', 0, ''],
-  ['okun', 'Coefficient d\'Okun (référence)', 0.45, 0.2, 0.8, 0.05, 'Emploi', 0, ''],
-  ['lamE', 'Vitesse d\'ajustement de l\'emploi', 0.5, 0.2, 1, 0.05, 'Emploi', 1, ''],
-  ['sigL', 'Élasticité de l\'emploi au coût du travail', 0.3, 0, 1, 0.05, 'Emploi', 1, ''],
-  ['jobsLow', 'Emplois par Md€ d\'allègement bas salaires (milliers)', 20, 0, 40, 1, 'Emploi', 0, ''],
-  ['jobsAll', 'Emplois par Md€ d\'allègement général (milliers)', 6, 0, 20, 1, 'Emploi', 0, ''],
-  ['smicEmp', 'Élasticité de l\'emploi peu qualifié au SMIC', 0.35, 0, 1.2, 0.05, 'Emploi', 0, 'Destructions directes, avant les effets de la demande et des allègements. Calé pour que le résultat à mi-chemin soit proche du chiffrage d\'Éric Heyer (OFCE) pour un SMIC à 1 600 € : un peu moins de 30 000 destructions nettes'],
-  ['smicAll', 'SMIC : effet sur l\'emploi des allègements de cotisations qui gonflent avec lui (part)', 0.8, 0, 1, 0.05, 'Emploi', 0, 'Le barème des allègements est indexé sur le SMIC : sa hausse abaisse le coût des salaires voisins'],
-  ['flex', 'Flexion des taux d\'activité', 0.3, 0, 0.7, 0.05, 'Emploi', 0, ''],
+  ['okun', "Coefficient d'Okun (référence)", 0.45, 0.2, 0.8, 0.05, 'Emploi', 0, ''],
+  ['lamE', "Vitesse d'ajustement de l'emploi", 0.5, 0.2, 1, 0.05, 'Emploi', 1, ''],
+  ['sigL', "Élasticité de l'emploi au coût du travail", 0.3, 0, 1, 0.05, 'Emploi', 1, ''],
+  ['jobsLow', "Emplois par Md€ d'allègement bas salaires (milliers)", 20, 0, 40, 1, 'Emploi', 0, ''],
+  ['jobsAll', "Emplois par Md€ d'allègement général (milliers)", 6, 0, 20, 1, 'Emploi', 0, ''],
+  ['smicEmp', "Élasticité de l'emploi peu qualifié au SMIC", 0.35, 0, 1.2, 0.05, 'Emploi', 0, "Destructions directes, avant les effets de la demande et des allègements. Calé pour que le résultat à mi-chemin soit proche du chiffrage d'Éric Heyer (OFCE) pour un SMIC à 1 600 € : un peu moins de 30 000 destructions nettes"],
+  ['smicAll', "SMIC : effet sur l'emploi des allègements de cotisations qui gonflent avec lui (part)", 0.8, 0, 1, 0.05, 'Emploi', 0, 'Le barème des allègements est indexé sur le SMIC : sa hausse abaisse le coût des salaires voisins'],
+  ['flex', "Flexion des taux d'activité", 0.3, 0, 0.7, 0.05, 'Emploi', 0, ''],
   ['rttProd', 'Durée du travail : gains de productivité horaire (part de la baisse compensée)', 0.4, 0, 0.8, 0.05, 'Emploi', 0, 'Évaluations des 35 heures : un tiers à la moitié'],
-  ['rttShare', 'Durée du travail : part de la baisse compensée par des embauches, à production donnée', 1.0, 0, 1, 0.05, 'Emploi', 0, 'Le reste est absorbé par l\'organisation du travail'],
+  ['rttShare', 'Durée du travail : part de la baisse compensée par des embauches, à production donnée', 1.0, 0, 1, 0.05, 'Emploi', 0, "Le reste est absorbé par l'organisation du travail"],
   ['rttComp', 'Durée du travail : compensation salariale', 1.0, 0, 1, 0.1, 'Emploi', 0, '1 : salaire mensuel maintenu'],
-  ['supplyDirect', 'Part de l\'offre supplémentaire employée immédiatement', 0.6, 0, 1, 0.05, 'Offre', 0, ''],
-  ['hyst', 'Effets d\'hystérèse sur le potentiel', 0.15, 0, 0.3, 0.01, 'Offre', 0, ''],
+  ['supplyDirect', "Part de l'offre supplémentaire employée immédiatement", 0.6, 0, 1, 0.05, 'Offre', 0, ''],
+  ['hyst', "Effets d'hystérèse sur le potentiel", 0.15, 0, 0.3, 0.01, 'Offre', 0, ''],
   ['kpubElas', 'Élasticité du potentiel au capital public', 0.08, 0, 0.3, 0.01, 'Offre', 0, ''],
-  ['educTfp', 'Rendement de l\'éducation-recherche (% de productivité par Md€, à 10 ans)', 0.02, 0, 0.08, 0.005, 'Offre', 0, ''],
+  ['educTfp', "Rendement de l'éducation-recherche (% de productivité par Md€, à 10 ans)", 0.02, 0, 0.08, 0.005, 'Offre', 0, ''],
   ['ppbAdd', 'Pôle public bancaire : part réellement additionnelle des financements', 0.4, 0, 1, 0.05, 'Offre', 0, 'Le reste se substitue à des financements privés ou bute sur les capacités de production'],
-  ['eti', 'Réaction des hauts revenus à l\'impôt (élasticité du revenu imposable)', 0, 0, 0.8, 0.05, 'Finances publiques', 0, 'Au-delà de 100 000 € par an. 0 : calcul statique, comme les chiffrages des partis ; les études retiennent 0,2 à 0,5'],
-  ['elasIR', 'Élasticité de l\'impôt sur le revenu à la hausse réelle des revenus', 1.5, 1, 2.2, 0.05, 'Finances publiques', 0, 'Progressivité : quand un revenu monte plus vite que les prix, une partie passe dans les tranches supérieures'],
-  ['irIdx', 'Barèmes revalorisés sur l\'inflation (impôt sur le revenu, barèmes des programmes)', 1, 0, 1, 1, 'Finances publiques', 0, 'Case cochée : les seuils suivent les prix, comme le vote en général chaque loi de finances ; un revenu qui ne monte que par l\'inflation paie le même taux. Décochée : barèmes gelés, l\'inflation fait monter l\'impôt plus vite que les revenus (fiscalité à froid)', 1],
-  ['elasIS', 'Élasticité de l\'impôt sur les sociétés aux profits', 1.6, 0.8, 3, 0.1, 'Finances publiques', 0, ''],
+  ['eti', "Réaction des hauts revenus à l'impôt (élasticité du revenu imposable)", 0, 0, 0.8, 0.05, 'Finances publiques', 0, 'Au-delà de 100 000 € par an. 0 : calcul statique, comme les chiffrages des partis ; les études retiennent 0,2 à 0,5'],
+  ['elasIR', "Élasticité de l'impôt sur le revenu à la hausse réelle des revenus", 1.5, 1, 2.2, 0.05, 'Finances publiques', 0, 'Progressivité : quand un revenu monte plus vite que les prix, une partie passe dans les tranches supérieures'],
+  ['irIdx', "Barèmes revalorisés sur l'inflation (impôt sur le revenu, barèmes des programmes)", 1, 0, 1, 1, 'Finances publiques', 0, "Case cochée : les seuils suivent les prix, comme le vote en général chaque loi de finances ; un revenu qui ne monte que par l'inflation paie le même taux. Décochée : barèmes gelés, l'inflation fait monter l'impôt plus vite que les revenus (fiscalité à froid)", 1],
+  ['elasIS', "Élasticité de l'impôt sur les sociétés aux profits", 1.6, 0.8, 3, 0.1, 'Finances publiques', 0, ''],
   ['benPerU', 'Coût public par chômeur supplémentaire (k€/an)', 13.5, 5, 25, 0.5, 'Finances publiques', 0, ''],
   ['pessYield', 'Scénario pessimiste : part obtenue des recettes et économies', 0.75, 0.3, 1, 0.05, 'Fourchettes', 1, ''],
   ['pessCost', 'Scénario pessimiste : dérive des coûts', 1.15, 1, 1.6, 0.05, 'Fourchettes', 0, ''],
   ['optYield', 'Scénario optimiste : part obtenue des recettes et économies', 1.10, 1, 1.4, 0.05, 'Fourchettes', 1, ''],
   ['optCost', 'Scénario optimiste : coûts', 0.95, 0.6, 1, 0.05, 'Fourchettes', 0, ''],
-  ['pessSupply', 'Scénario pessimiste : effets d\'offre obtenus', 0.5, 0, 1, 0.05, 'Fourchettes', 0, ''],
-  ['optSupply', 'Scénario optimiste : effets d\'offre obtenus', 1.25, 1, 2, 0.05, 'Fourchettes', 0, ''],
-  ['scenCompta', 'Rendement des mesures : n\'agit que sur les comptes publics', 1, 0, 1, 1, 'Fourchettes', 0, 'Une recette qui rapporte moins que prévu, une économie qui fuit ou un surcoût ne changent pas ce que la mesure fait aux ménages et aux entreprises : seul le solde public en pâtit. Effets d\'offre et réaction des marchés jouent contre le programme dans le scénario pessimiste, pour lui dans l\'optimiste. 0 : ancienne façon, où une recette manquée restait dans la poche des contribuables', 1],
+  ['pessSupply', "Scénario pessimiste : effets d'offre obtenus", 0.5, 0, 1, 0.05, 'Fourchettes', 0, ''],
+  ['optSupply', "Scénario optimiste : effets d'offre obtenus", 1.25, 1, 2, 0.05, 'Fourchettes', 0, ''],
+  ['scenCompta', "Rendement des mesures : n'agit que sur les comptes publics", 1, 0, 1, 1, 'Fourchettes', 0, "Une recette qui rapporte moins que prévu, une économie qui fuit ou un surcoût ne changent pas ce que la mesure fait aux ménages et aux entreprises : seul le solde public en pâtit. Effets d'offre et réaction des marchés jouent contre le programme dans le scénario pessimiste, pour lui dans l'optimiste. 0 : ancienne façon, où une recette manquée restait dans la poche des contribuables", 1],
   ['pessMkt', 'Scénario pessimiste : nervosité des marchés', 1.5, 1, 3, 0.1, 'Fourchettes', 0, ''],
   ['optMkt', 'Scénario optimiste : nervosité des marchés', 0.75, 0.2, 1, 0.05, 'Fourchettes', 0, ''],
-  ['euCap', 'Plafond européen de dépense primaire nette (%/an, valeur)', 1.2, 0, 4, 0.1, 'Europe', 0, 'Seuil d\'alerte, à ajuster selon la trajectoire négociée'],
-  ['sanctionSpread', 'Sanctions : hausse de l\'écart de taux (pts)', 0.25, 0, 1, 0.05, 'Europe', 0, ''],
+  ['euCap', 'Plafond européen de dépense primaire nette (%/an, valeur)', 1.2, 0, 4, 0.1, 'Europe', 0, "Seuil d'alerte, à ajuster selon la trajectoire négociée"],
+  ['sanctionSpread', "Sanctions : hausse de l'écart de taux (pts)", 0.25, 0, 1, 0.05, 'Europe', 0, ''],
   ['sanctionFine', 'Sanctions : amende (% du PIB par an)', 0.1, 0, 0.5, 0.05, 'Europe', 0, ''],
-  ['nrShare', 'Part de la dette publique détenue par des non-résidents (%)', 55, 0, 90, 1, 'Taux et finance', 1, 'Dette négociable de l\'État : 57,5 % début 2026, 70 % en 2010. Règle les intérêts versés à l\'étranger et l\'ampleur du choc « attaque des marchés »'],
+  ['nrShare', 'Part de la dette publique détenue par des non-résidents (%)', 55, 0, 90, 1, 'Taux et finance', 1, "Dette négociable de l'État : 57,5 % début 2026, 70 % en 2010. Règle les intérêts versés à l'étranger et l'ampleur du choc « attaque des marchés »"],
   ['credOn', 'Le crédit agit sur la demande', 0, 0, 1, 1, 'Dette privée et crédit', 0, '', 1],
   ['credLh', 'Part du logement neuf financée par emprunt', 0.8, 0, 1, 0.05, 'Dette privée et crédit', 0, 'Sert à suivre la dette des ménages'],
-  ['credLf', 'Part de l\'investissement des entreprises financée par emprunt', 0.4, 0, 1, 0.05, 'Dette privée et crédit', 0, 'Sert à suivre la dette des entreprises'],
-  ['credRate', 'Crédit nouveau en moins pour 1 point de taux en plus (% de l\'encours, par an)', 0.5, 0, 2, 0.05, 'Dette privée et crédit', 0, 'Canal bancaire. N\'agit que si le crédit est activé'],
-  ['credDem', 'Part du crédit supplémentaire dépensée en biens et services neufs', 0.5, 0, 1, 0.05, 'Dette privée et crédit', 0, 'Le reste achète des actifs existants. N\'agit que si le crédit est activé'],
-  ['demLed', 'Lecture du long terme : 0 = l\'offre fixe le potentiel, 1 = le potentiel suit la demande', 0.5, 0, 1, 0.05, 'Lecture du long terme', 1, 'Le résultat central est calculé avec ce réglage ; la fourchette va toujours de 0 à 1'],
-  ['demAbs', 'Lecture demande : part de l\'écart au potentiel absorbée chaque année', 0.8, 0, 1, 0.05, 'Lecture du long terme', 0, 'Hystérèse : le potentiel rejoint l\'activité'],
+  ['credLf', "Part de l'investissement des entreprises financée par emprunt", 0.4, 0, 1, 0.05, 'Dette privée et crédit', 0, 'Sert à suivre la dette des entreprises'],
+  ['credRate', "Crédit nouveau en moins pour 1 point de taux en plus (% de l'encours, par an)", 0.5, 0, 2, 0.05, 'Dette privée et crédit', 0, "Canal bancaire. N'agit que si le crédit est activé"],
+  ['credDem', 'Part du crédit supplémentaire dépensée en biens et services neufs', 0.5, 0, 1, 0.05, 'Dette privée et crédit', 0, "Le reste achète des actifs existants. N'agit que si le crédit est activé"],
+  ['demLed', "Lecture du long terme : 0 = l'offre fixe le potentiel, 1 = le potentiel suit la demande", 0.5, 0, 1, 0.05, 'Lecture du long terme', 1, 'Le résultat central est calculé avec ce réglage ; la fourchette va toujours de 0 à 1'],
+  ['demAbs', "Lecture demande : part de l'écart au potentiel absorbée chaque année", 0.8, 0, 1, 0.05, 'Lecture du long terme', 0, "Hystérèse : le potentiel rejoint l'activité"],
   ['demNairu', 'Lecture demande : vitesse à laquelle le chômage structurel suit le chômage', 0.4, 0, 1, 0.05, 'Lecture du long terme', 0, 'Économie « à haute pression »'],
-  ['verdoorn', 'Lecture demande : gain de productivité pour 1 % d\'activité en plus', 0.3, 0, 0.6, 0.05, 'Lecture du long terme', 0, 'Loi de Kaldor-Verdoorn : estimations entre 0,3 et 0,5'],
-  ['extSpread', 'Lecture demande : hausse du taux d\'emprunt par point de solde courant perdu', 0.1, 0, 0.5, 0.05, 'Lecture du long terme', 0, 'Frein extérieur. Convention de la maquette'],
-  ['kappaS', 'Lecture offre : coefficient multiplicateur', 0.8, 0.3, 2.5, 0.05, 'Multiplicateurs', 1, 'Plus bas qu\'en lecture demande : les ménages épargnent davantage un surcroît de revenu en attendant des impôts futurs, et la dépense publique remplace en partie la dépense privée. Agit sur tous les tours. En lecture demande, c\'est le coefficient multiplicateur général qui s\'applique ; à mi-chemin, la moyenne des deux'],
+  ['verdoorn', "Lecture demande : gain de productivité pour 1 % d'activité en plus", 0.3, 0, 0.6, 0.05, 'Lecture du long terme', 0, 'Loi de Kaldor-Verdoorn : estimations entre 0,3 et 0,5'],
+  ['extSpread', "Lecture demande : hausse du taux d'emprunt par point de solde courant perdu", 0.1, 0, 0.5, 0.05, 'Lecture du long terme', 0, 'Frein extérieur. Convention de la maquette'],
+  ['kappaS', 'Lecture offre : coefficient multiplicateur', 0.8, 0.3, 2.5, 0.05, 'Multiplicateurs', 1, "Plus bas qu'en lecture demande : les ménages épargnent davantage un surcroît de revenu en attendant des impôts futurs, et la dépense publique remplace en partie la dépense privée. Agit sur tous les tours. En lecture demande, c'est le coefficient multiplicateur général qui s'applique ; à mi-chemin, la moyenne des deux"],
   ['evict', 'Lecture offre : part de la dépense publique qui remplace de la dépense privée (éviction)', 0.35, 0, 0.7, 0.05, 'Multiplicateurs', 1, 'Zéro en lecture demande. Avec 0,35, un euro de dépense publique fait environ 0,7 euro de PIB la première année'],
   ['capGap', 'Surchauffe : écart au potentiel à partir duquel la production plafonne (% du PIB)', 1.5, 0, 99, 0.5, 'Limites', 0, 'Au-delà, la demande part en importations. 99 : pas de plafond'],
-  ['capRoom', 'Surchauffe : marge maximale au-dessus de ce seuil (% du PIB)', 2.5, 0.5, 6, 0.5, 'Limites', 0, 'Depuis 1980, l\'écart au potentiel estimé pour la France n\'a pas dépassé 3 à 4 %'],
+  ['capRoom', 'Surchauffe : marge maximale au-dessus de ce seuil (% du PIB)', 2.5, 0.5, 6, 0.5, 'Limites', 0, "Depuis 1980, l'écart au potentiel estimé pour la France n'a pas dépassé 3 à 4 %"],
   ['uSoft', 'Chômage à partir duquel les embauches deviennent difficiles (%)', 5, 0, 8, 0.5, 'Limites', 0, 'Zéro : pas de plancher'],
-  ['uMin', 'Chômage plancher (%)', 3, 1, 5, 0.5, 'Limites', 0, 'La France n\'est pas descendue sous 3 % depuis le début des années 1970'],
+  ['uMin', 'Chômage plancher (%)', 3, 1, 5, 0.5, 'Limites', 0, "La France n'est pas descendue sous 3 % depuis le début des années 1970"],
   ['philConv', 'Salaires : accélération quand le chômage passe sous son niveau structurel (par point)', 0.25, 0, 0.6, 0.05, 'Limites', 0, 'Courbe de Phillips non linéaire. Zéro : effet proportionnel'],
-  ['fisher', 'Part de l\'inflation supplémentaire répercutée dans le taux à dix ans', 0.3, 0, 1, 0.05, 'Taux et finance', 1, 'Partielle : un emprunt à dix ans ne compense que l\'inflation attendue sur dix ans'],
-  ['tayFr', 'Réaction de la BCE à l\'inflation française (point de taux par point d\'inflation)', 0.3, 0, 1.5, 0.05, 'Taux et finance', 0, 'Environ 0,3 : la France pèse un cinquième de la zone euro, et la BCE monte ses taux de 1,5 point par point d\'inflation'],
+  ['fisher', "Part de l'inflation supplémentaire répercutée dans le taux à dix ans", 0.3, 0, 1, 0.05, 'Taux et finance', 1, "Partielle : un emprunt à dix ans ne compense que l'inflation attendue sur dix ans"],
+  ['tayFr', "Réaction de la BCE à l'inflation française (point de taux par point d'inflation)", 0.3, 0, 1.5, 0.05, 'Taux et finance', 0, "Environ 0,3 : la France pèse un cinquième de la zone euro, et la BCE monte ses taux de 1,5 point par point d'inflation"],
   ['mktConv', 'Marchés : nervosité supplémentaire par point de dette au-dessus du seuil', 0.02, 0, 0.06, 0.005, 'Taux et finance', 0, 'Les réactions à la dette et au déficit sont multipliées par exp(ce réglage × points de dette au-dessus du seuil)'],
   ['mktBase', 'Marchés : seuil de dette à partir duquel la nervosité augmente (% du PIB)', 120, 80, 200, 5, 'Taux et finance', 0, ''],
-  ['passNow', 'Part des hausses de coûts salariaux répercutée dans les prix dès la première année', 0.5, 0.2, 1, 0.05, 'Prix et salaires', 0, 'Le reste l\'année suivante'],
+  ['passNow', 'Part des hausses de coûts salariaux répercutée dans les prix dès la première année', 0.5, 0.2, 1, 0.05, 'Prix et salaires', 0, "Le reste l'année suivante"],
   ['demPass', 'Lecture demande : part des hausses de coûts salariaux prise sur les marges plutôt que sur les prix', 0.6, 0, 0.8, 0.05, 'Lecture du long terme', 0, ''],
-  ['demSigL', 'Lecture demande : part de l\'effet du coût du travail sur l\'emploi qui disparaît', 0.9, 0, 1, 0.05, 'Lecture du long terme', 0, 'Régime tiré par les salaires'],
-  ['demProf', 'Lecture demande : part de l\'effet des marges sur l\'investissement qui disparaît', 0.9, 0, 1, 0.05, 'Lecture du long terme', 0, ''],
-  ['ppbLoss', 'Pôle public bancaire : pertes attendues, à la charge de l\'État (% des financements)', 4, 0, 15, 0.5, 'Offre', 0, 'Ordre de grandeur des pertes estimées sur les prêts garantis par l\'État de 2020'],
-  ['hrsOut', 'Heures en plus, lecture offre : production supplémentaire par point d\'heures', 0.8, 0, 1, 0.05, 'Emploi', 0, ''],
+  ['demSigL', "Lecture demande : part de l'effet du coût du travail sur l'emploi qui disparaît", 0.9, 0, 1, 0.05, 'Lecture du long terme', 0, 'Régime tiré par les salaires'],
+  ['demProf', "Lecture demande : part de l'effet des marges sur l'investissement qui disparaît", 0.9, 0, 1, 0.05, 'Lecture du long terme', 0, ''],
+  ['ppbLoss', "Pôle public bancaire : pertes attendues, à la charge de l'État (% des financements)", 4, 0, 15, 0.5, 'Offre', 0, "Ordre de grandeur des pertes estimées sur les prêts garantis par l'État de 2020"],
+  ['hrsOut', "Heures en plus, lecture offre : production supplémentaire par point d'heures", 0.8, 0, 1, 0.05, 'Emploi', 0, ''],
   ['hrsSpeed', 'Heures en plus, lecture offre : part des débouchés gagnée chaque année', 0.3, 0.1, 1, 0.05, 'Emploi', 0, 'La production supplémentaire ne se vend pas tout de suite : à 0,3, environ la moitié est écoulée au bout de deux ans, les quatre cinquièmes au bout de cinq'],
-  ['ageKeep', 'Âge de la retraite, lecture demande : part des personnes concernées qui gardent (recul) ou quittent (avancée) un emploi', 0.75, 0, 1, 0.05, 'Emploi', 0, 'L\'OFCE retient 80 % vers l\'emploi et 20 % vers le chômage pour la réforme de 2023'],
-  ['ageFade', 'Âge de la retraite, lecture demande : part de cet effet direct qui s\'efface chaque année', 0.2, 0, 0.5, 0.05, 'Lecture du long terme', 0, 'En lecture demande, les entreprises ajustent peu à peu leurs embauches au niveau de leurs commandes'],
-  ['migrC', 'Lecture demande : dépense d\'un nouvel arrivant, par rapport à celle d\'un habitant moyen', 1, 0, 1.5, 0.05, 'Lecture du long terme', 0, 'Consommation et logement. À 0, les nouveaux arrivants cherchent un emploi sans rien dépenser'],
-  ['ppbCap', 'Pôle public bancaire : montant annuel au-delà duquel les bons projets se raréfient (Md€)', 150, 0, 300, 10, 'Offre', 0, 'Chaque milliard de plus finance un peu moins d\'investissement nouveau. 0 : pas de limite'],
-  ['ppbDebt', 'Pôle public bancaire : part des financements comptée dans la dette publique (%)', 0, 0, 100, 10, 'Finances publiques', 0, 'Les banques publiques existantes (Bpifrance, KfW en Allemagne) sont hors dette publique. Eurostat pourrait en juger autrement pour une banque qui prête sur ordre de l\'État. Les prêts sont supposés remboursés en dix ans'],
-  ['pbCap', 'Blocage des prix : montant que les marges des secteurs visés peuvent absorber (Md€)', 10, 0, 40, 1, 'Offre', 0, 'Au-delà, l\'État compense (sinon les rayons se vident). 0 : tout est pris sur les marges'],
+  ['ageKeep', 'Âge de la retraite, lecture demande : part des personnes concernées qui gardent (recul) ou quittent (avancée) un emploi', 0.75, 0, 1, 0.05, 'Emploi', 0, "L'OFCE retient 80 % vers l'emploi et 20 % vers le chômage pour la réforme de 2023"],
+  ['ageFade', "Âge de la retraite, lecture demande : part de cet effet direct qui s'efface chaque année", 0.2, 0, 0.5, 0.05, 'Lecture du long terme', 0, 'En lecture demande, les entreprises ajustent peu à peu leurs embauches au niveau de leurs commandes'],
+  ['migrC', "Lecture demande : dépense d'un nouvel arrivant, par rapport à celle d'un habitant moyen", 1, 0, 1.5, 0.05, 'Lecture du long terme', 0, 'Consommation et logement. À 0, les nouveaux arrivants cherchent un emploi sans rien dépenser'],
+  ['ppbCap', 'Pôle public bancaire : montant annuel au-delà duquel les bons projets se raréfient (Md€)', 150, 0, 300, 10, 'Offre', 0, "Chaque milliard de plus finance un peu moins d'investissement nouveau. 0 : pas de limite"],
+  ['ppbDebt', 'Pôle public bancaire : part des financements comptée dans la dette publique (%)', 0, 0, 100, 10, 'Finances publiques', 0, "Les banques publiques existantes (Bpifrance, KfW en Allemagne) sont hors dette publique. Eurostat pourrait en juger autrement pour une banque qui prête sur ordre de l'État. Les prêts sont supposés remboursés en dix ans"],
+  ['pbCap', 'Blocage des prix : montant que les marges des secteurs visés peuvent absorber (Md€)', 10, 0, 40, 1, 'Offre', 0, "Au-delà, l'État compense (sinon les rayons se vident). 0 : tout est pris sur les marges"],
   ['tarRet', 'Droits de douane : exportations perdues par point de droits, par riposte des partenaires (%)', 0.45, 0, 1, 0.05, 'Extérieur', 0, ''],
-  ['tarTfp', 'Droits de douane : perte de productivité par point de droits, au bout de cinq ans (%)', 0.06, 0, 0.12, 0.01, 'Extérieur', 0, 'Sur 151 pays de 1963 à 2014, le FMI (Furceri et al.) trouve une perte de production d\'environ 0,1 % par point de droits au bout de cinq ans'],
+  ['tarTfp', 'Droits de douane : perte de productivité par point de droits, au bout de cinq ans (%)', 0.06, 0, 0.12, 0.01, 'Extérieur', 0, "Sur 151 pays de 1963 à 2014, le FMI (Furceri et al.) trouve une perte de production d'environ 0,1 % par point de droits au bout de cinq ans"],
   ['pubHire', 'Santé, éducation : part de la masse salariale en plus qui va à des embauches', 0.5, 0, 1, 0.05, 'Emploi', 0, 'Le reste revalorise les salaires'],
   ['gwOut', 'Santé, éducation : salaires publics comptés comme emploi public et non comme commandes aux entreprises', 1, 0, 1, 1, 'Multiplicateurs', 0, 'Évite de compter deux fois le revenu des agents', 1],
-  ['wDE0', 'Allemagne : hausse annuelle du coût du travail supposée dans la référence (%)', 3.4, 0, 10, 0.1, 'Extérieur', 0, 'Coût horaire dans l\'industrie : 42,1 € en 2020, 49,8 € en 2025 (Insee, Eurostat). France sur la même période : 2,6 % par an'],
-  ['wIT0', 'Italie : hausse annuelle du coût du travail supposée dans la référence (%)', 2.5, 0, 10, 0.1, 'Extérieur', 0, 'Coût horaire dans l\'industrie : 29,2 € en 2020, 33,0 € en 2025 (Insee, Eurostat)'],
-  ['wES0', 'Espagne : hausse annuelle du coût du travail supposée dans la référence (%)', 3.0, 0, 10, 0.1, 'Extérieur', 0, 'Coût horaire dans l\'industrie : 24,8 € en 2020, 28,7 € en 2025 (Insee, Eurostat)'],
-  ['wUS0', 'États-Unis : hausse annuelle du coût du travail supposée dans la référence (%)', 4.1, 0, 10, 0.1, 'Extérieur', 0, 'Indice du coût de l\'emploi, secteur privé, en dollars : moyenne des hausses annuelles de 2021 à 2025 (BLS)'],
+  ['wDE0', 'Allemagne : hausse annuelle du coût du travail supposée dans la référence (%)', 3.4, 0, 10, 0.1, 'Extérieur', 0, "Coût horaire dans l'industrie : 42,1 € en 2020, 49,8 € en 2025 (Insee, Eurostat). France sur la même période : 2,6 % par an"],
+  ['wIT0', 'Italie : hausse annuelle du coût du travail supposée dans la référence (%)', 2.5, 0, 10, 0.1, 'Extérieur', 0, "Coût horaire dans l'industrie : 29,2 € en 2020, 33,0 € en 2025 (Insee, Eurostat)"],
+  ['wES0', 'Espagne : hausse annuelle du coût du travail supposée dans la référence (%)', 3.0, 0, 10, 0.1, 'Extérieur', 0, "Coût horaire dans l'industrie : 24,8 € en 2020, 28,7 € en 2025 (Insee, Eurostat)"],
+  ['wUS0', 'États-Unis : hausse annuelle du coût du travail supposée dans la référence (%)', 4.1, 0, 10, 0.1, 'Extérieur', 0, "Indice du coût de l'emploi, secteur privé, en dollars : moyenne des hausses annuelles de 2021 à 2025 (BLS)"],
   ['wCN0', 'Chine : hausse annuelle du coût du travail supposée dans la référence (%)', 6.5, 0, 12, 0.1, 'Extérieur', 0, 'Salaire moyen des unités urbaines non privées, en yuans : moyenne des hausses annuelles de 2020 à 2024 (Bureau national des statistiques)'],
-  ['partPass', 'Partenaires : part d\'une hausse de leur coût du travail qui passe dans leurs prix', 0.55, 0, 1, 0.05, 'Extérieur', 0, 'Même valeur que pour la France'],
-  ['smicHi', 'SMIC : élasticité de l\'emploi peu qualifié au-delà de +15 %', 0.3, 0, 1, 0.05, 'Emploi', 0, 'L\'estimation retenue pour le SMIC vaut pour des hausses modérées ; au-delà, de plus en plus de salariés sont concernés'],
+  ['partPass', "Partenaires : part d'une hausse de leur coût du travail qui passe dans leurs prix", 0.55, 0, 1, 0.05, 'Extérieur', 0, 'Même valeur que pour la France'],
+  ['smicHi', "SMIC : élasticité de l'emploi peu qualifié au-delà de +15 %", 0.3, 0, 1, 0.05, 'Emploi', 0, "L'estimation retenue pour le SMIC vaut pour des hausses modérées ; au-delà, de plus en plus de salariés sont concernés"],
   ['taxSat', 'Impôts sur le capital et les hauts revenus : rendement qui plafonne aux fortes doses', 1, 0, 1, 1, 'Limites', 0, '1 : oui. 0 : chaque euro voté rentre'],
-  ['credServ', 'Dépense en moins par euro d\'intérêts privés en plus', 0.3, 0, 1, 0.05, 'Dette privée et crédit', 0, 'Poids de la charge de la dette privée. N\'agit que si le crédit est activé'],
+  ['credServ', "Dépense en moins par euro d'intérêts privés en plus", 0.3, 0, 1, 0.05, 'Dette privée et crédit', 0, "Poids de la charge de la dette privée. N'agit que si le crédit est activé"],
   // chocs ajoutés le 1er décembre 2026
   ['qeTerm', 'Rachats de dette par la BCE : baisse du taux à dix ans par point de PIB racheté (pt)', 0.05, 0, 0.15, 0.005, 'Chocs : BCE et Europe', 0, '0,5 point pour 10 % du PIB de la zone euro : milieu des estimations publiées pour les rachats de 2015 et de 2020 (0,3 à 1 point)'],
-  ['qeSpr', 'Rachats de dette par la BCE : baisse en plus de l\'écart France-Allemagne (pt par point de PIB)', 0.02, 0, 0.1, 0.005, 'Chocs : BCE et Europe', 0, 'Les rachats réduisent davantage les écarts entre pays (BCE, 2020). Convention : 0,2 point pour 10 % du PIB'],
+  ['qeSpr', "Rachats de dette par la BCE : baisse en plus de l'écart France-Allemagne (pt par point de PIB)", 0.02, 0, 0.1, 0.005, 'Chocs : BCE et Europe', 0, 'Les rachats réduisent davantage les écarts entre pays (BCE, 2020). Convention : 0,2 point pour 10 % du PIB'],
   ['qeEq', 'Rachats de dette par la BCE : hausse des actions (% par point de PIB)', 1.0, 0, 3, 0.1, 'Chocs : BCE et Europe', 0, 'Convention de la maquette'],
-  ['qeEur', 'Rachats de dette par la BCE : baisse de l\'euro (% par point de PIB)', 0.5, 0, 1.5, 0.05, 'Chocs : BCE et Europe', 0, 'Convention : 5 % pour 10 % du PIB, dans le bas des estimations pour 2015'],
+  ['qeEur', "Rachats de dette par la BCE : baisse de l'euro (% par point de PIB)", 0.5, 0, 1.5, 0.05, 'Chocs : BCE et Europe', 0, 'Convention : 5 % pour 10 % du PIB, dans le bas des estimations pour 2015'],
   ['tpiCap', 'Bouclier de la BCE : écart de taux toléré au-dessus de la référence (pt)', 0.5, 0, 3, 0.1, 'Chocs : BCE et Europe', 0, 'Au-delà, la BCE rachète de la dette française'],
   ['tpiLeak', 'Bouclier de la BCE : part du dépassement qui passe quand même', 0.15, 0, 1, 0.05, 'Chocs : BCE et Europe', 0, 'Zéro : plafond parfaitement tenu'],
-  ['tpiRef', 'Refus de la BCE : multiplication des hausses de l\'écart de taux', 1.3, 1, 2, 0.05, 'Chocs : BCE et Europe', 0, 'Les marchés savent qu\'aucun acheteur ne viendra : convention de la maquette'],
-  ['iaRepl', 'IA : allocation chômage, en part du salaire net perdu (18 premiers mois)', 0.7, 0.4, 0.9, 0.05, 'Chocs : IA et secteurs', 0, 'Allocation d\'aide au retour à l\'emploi : 57 % du salaire brut de référence, soit environ 70 % du net, pendant 18 mois au plus (règles de 2023)'],
-  ['iaMarg', 'IA : part du coût du travail économisé gardée en marges', 0.5, 0, 1, 0.05, 'Chocs : IA et secteurs', 0, 'Le reste paie des services d\'IA (surtout importés) ou baisse les prix'],
+  ['tpiRef', "Refus de la BCE : multiplication des hausses de l'écart de taux", 1.3, 1, 2, 0.05, 'Chocs : BCE et Europe', 0, "Les marchés savent qu'aucun acheteur ne viendra : convention de la maquette"],
+  ['iaRepl', 'IA : allocation chômage, en part du salaire net perdu (18 premiers mois)', 0.7, 0.4, 0.9, 0.05, 'Chocs : IA et secteurs', 0, "Allocation d'aide au retour à l'emploi : 57 % du salaire brut de référence, soit environ 70 % du net, pendant 18 mois au plus (règles de 2023)"],
+  ['iaMarg', 'IA : part du coût du travail économisé gardée en marges', 0.5, 0, 1, 0.05, 'Chocs : IA et secteurs', 0, "Le reste paie des services d'IA (surtout importés) ou baisse les prix"],
   ['iaImp', 'IA : part du coût du travail économisé payée à des fournisseurs étrangers', 0.3, 0, 0.8, 0.05, 'Chocs : IA et secteurs', 0, 'Abonnements, calcul, licences : convention de la maquette'],
   ['iaDiv', 'IA : part des marges en plus versée en dividendes', 0.3, 0, 1, 0.05, 'Chocs : IA et secteurs', 0, 'Versés surtout au dixième le plus riche (59 % des revenus du capital)'],
-  ['secCont', 'Chocs sectoriels : contagion aux fournisseurs (1 = ordres de grandeur de la maquette)', 1, 0, 2, 0.1, 'Chocs : IA et secteurs', 0, 'Valeur ajoutée perdue chez les fournisseurs français par euro perdu dans le secteur : de 0,2 (finance) à 1,3 (automobile) avant ce coefficient ; ordres de grandeur à vérifier sur les tableaux entrées-sorties de l\'Insee'],
+  ['secCont', 'Chocs sectoriels : contagion aux fournisseurs (1 = ordres de grandeur de la maquette)', 1, 0, 2, 0.1, 'Chocs : IA et secteurs', 0, "Valeur ajoutée perdue chez les fournisseurs français par euro perdu dans le secteur : de 0,2 (finance) à 1,3 (automobile) avant ce coefficient ; ordres de grandeur à vérifier sur les tableaux entrées-sorties de l'Insee"],
   ['defEU', 'Guerre en Europe : part du réarmement payée par des dons européens (%)', 0, 0, 100, 5, 'Chocs : BCE et Europe', 0, 'Zéro : tout est payé par la dette française. Les prêts européens (programme SAFE) comptent dans la dette française : ils restent à zéro ici']
 ].map(a => ({ id: a[0], label: a[1], def: a[2], min: a[3], max: a[4], step: a[5], group: a[6], simple: !!a[7], help: a[8], sw: !!a[9] }));
 const defaultParams = () => { const p = {}; PARAMS.forEach(x => p[x.id] = x.def); return p; };
@@ -314,14 +314,15 @@ function baseline(P) {
 const CH = ['G', 'Ig', 'pInd', 'pE', 'firmMargin', 'ucost', 'ieff', 'smic', 'lfs', 'tfp', 'nairu', 'jobs', 'gjobs', 'wd', 'pen', 'eur', 'spread', 'cspread', 'eq', 'cshock', 'ieshock', 'ihshock', 'xshock', 'kdes', 'ecb', 'conf', 'tariff', 'emp', 'wshock', 'defDem', 'tour', 'agri', 'tech', 'attr', 'isAmt', 'isGe', 'prodAmt', 'cotLowAmt', 'eduCum', 'mImp', 'idxw', 'hrs', 'csave', 'lfsA', 'Gw', 'ppbI', 'ppbD', 'wDE', 'wIT', 'wES', 'wUS', 'wCN', 'term', 'qe', 'tpi', 'iaJ', 'tfpIA'];
 function newImp() {
   const I = { hh: D.dec.rdb.map(() => Z()), hhA: Z(), hhR: Z(), bar: {}, rev: {}, spend: {}, sub: { etat: Z(), ct: Z(), secu: Z() }, br: {}, sec: {} };
-  I.secK = {}; SECTORS.forEach(s => { I.sec[s.id] = Z(); I.secK[s.id] = Z(); }); // secK : emplois (milliers) placés directement dans un secteur // chocs propres à un secteur (% de sa valeur ajoutée), répartis ensuite pour que la somme redonne le PIB
+  // sec : chocs propres à un secteur (% de sa valeur ajoutée), répartis ensuite pour que la somme redonne le PIB ; secK : emplois (milliers) placés directement dans un secteur
+  I.secK = {}; SECTORS.forEach(s => { I.sec[s.id] = Z(); I.secK[s.id] = Z(); });
   Object.keys(D.R0).forEach(k => I.rev[k] = Z()); Object.keys(D.S0).forEach(k => I.spend[k] = Z());
   BRANCHES.forEach(b => I.br[b.id] = Z()); CH.forEach(k => I[k] = Z());
   ['irR', 'irH', 'irSR', 'irSH', 'csR', 'csH', 'csSR', 'csSH'].forEach(k => I.bar[k] = D.dec.rdb.map(() => Z())); ['irAct', 'irTot', 'csAct', 'csTot'].forEach(k => I.bar[k] = Z());
   return I;
 }
 function acc(I, t) {
-  const split = (md, sp, sign) => { sp = sp || { etat: 1 }; Object.keys(sp).forEach(k => { if (I.sub[k]) I.sub[k][t] += sign * md * sp[k]; else if (I.br[k]) { /* branche */ } }); };
+  const split = (md, sp, sign) => { sp = sp || { etat: 1 }; Object.keys(sp).forEach(k => { if (I.sub[k]) I.sub[k][t] += sign * md * sp[k]; }); };
   return {
     rev(inst, md, sp, br) { I.rev[inst][t] += md; split(md, sp, +1); if (br) Object.keys(br).forEach(k => I.br[k][t] += md * br[k]); },
     spend(nat, md, sp, br) { I.spend[nat][t] += md; split(md, sp, -1); if (br) Object.keys(br).forEach(k => I.br[k][t] -= md * br[k]); },
@@ -356,16 +357,16 @@ const LEVERS = [
   { id: 'isf', g: 'Fiscalité des ménages', nom: 'Impôt sur la fortune', unit: 'Md€', y: 1, min: -3, max: 30, step: 0.5, sens: 1, fx: (A, u, P, c) => { const m = sat(u, 20, 45, P) * c.idx * c.r; A.rev('cap', m); A.hh(dc.wealth, -m, .55); A.add('attr', -0.15 * u); A.add('ieff', -0.03 * u); } },
   { id: 'capinc', g: 'Fiscalité des ménages', nom: 'Fiscalité des revenus du capital', unit: 'Md€', y: 1, min: -10, max: 20, step: 0.5, sens: 1, fx: (A, u, P, c) => { const m = sat(u, 15, 40, P) * c.idx * c.r; A.rev('cap', m); A.hh(dc.cap, -m, .55); A.add('ieff', -0.04 * u); } },
   { id: 'succ', g: 'Fiscalité des ménages', nom: 'Droits de succession', unit: 'Md€', y: 1, min: -15, max: 20, step: 0.5, sens: 1, fx: (A, u, P, c) => { const m = sat(u, 20, 45, P) * c.idx * c.r; A.rev('cap', m); A.hh(dc.succ, -m * 0.5, .7); } },
-  { id: 'accise', g: 'Fiscalité des ménages', nom: 'Taxes sur l\'énergie et le carbone', unit: 'Md€', y: 1, min: -20, max: 20, step: 0.5, sens: 1, fx: (A, u, P, c) => { const m = u * c.idx * c.r; A.rev('acc', m, { etat: .7, ct: .3 }); A.add('pE', 0.8 * m / (1650 * c.idx) * 100); } },
+  { id: 'accise', g: 'Fiscalité des ménages', nom: "Taxes sur l'énergie et le carbone", unit: 'Md€', y: 1, min: -20, max: 20, step: 0.5, sens: 1, fx: (A, u, P, c) => { const m = u * c.idx * c.r; A.rev('acc', m, { etat: .7, ct: .3 }); A.add('pE', 0.8 * m / (1650 * c.idx) * 100); } },
   // Fiscalité des entreprises
   { id: 'is', g: 'Fiscalité des entreprises', nom: 'Impôt sur les sociétés, taux', unit: 'pt', y: 2.7, min: -10, max: 10, step: 0.5, sens: 1, fx: (A, u, P, c) => { const m = u * 2.7 * c.idx * c.r; A.rev('is', m); A.add('isAmt', m); A.add('ieff', -0.4 * u); A.add('attr', -1.0 * u); A.hh(dc.cap, -0.2 * m, .55); } },
   { id: 'isge', g: 'Fiscalité des entreprises', nom: 'Surtaxe sur les grandes entreprises', unit: 'Md€', y: 1, min: -8, max: 20, step: 0.5, sens: 1, fx: (A, u, P, c) => { const m = sat(u, 15, 40, P) * c.idx * c.r; A.rev('is', m); A.add('isAmt', m); A.add('isGe', u); A.add('ieff', -0.10 * u); A.add('attr', -0.3 * u); A.hh(dc.cap, -0.2 * m, .55); } },
   { id: 'prodtax', g: 'Fiscalité des entreprises', nom: 'Impôts de production', unit: 'Md€', y: 1, min: -60, max: 20, step: 1, sens: 1, fx: (A, u, P, c) => { const m = u * c.idx * c.r; A.rev('prod', m, { ct: .6, etat: .2, secu: .2 }); A.add('prodAmt', m); A.add('firmMargin', -m); A.add('ucost', 0.5 * m); A.add('ieff', -0.18 * u); A.add('attr', -0.4 * u); } },
   { id: 'cotlow', g: 'Fiscalité des entreprises', nom: 'Cotisations patronales sur les bas salaires', unit: 'Md€', y: 1, min: -30, max: 30, step: 1, sens: 1, fx: (A, u, P, c) => { const m = u * c.idx * c.r; A.rev('cot', m, { secu: 1 }, { mal: .35, vie: .35, fam: .15, une: .15 }); A.add('ucost', m); A.add('cotLowAmt', m); A.add('jobs', -P.jobsLow * u * c.sup); A.add('nairu', 0.02 * u * c.sup); } },
   { id: 'cotall', g: 'Fiscalité des entreprises', nom: 'Cotisations patronales, tous salaires', unit: 'Md€', y: 1, min: -40, max: 40, step: 1, sens: 1, fx: (A, u, P, c) => { const m = u * c.idx * c.r; A.rev('cot', m, { secu: 1 }, { mal: .30, vie: .40, fam: .12, une: .18 }); A.add('ucost', m); A.add('jobs', -P.jobsAll * u * c.sup); A.add('attr', -0.2 * u); } },
-  { id: 'subv', g: 'Fiscalité des entreprises', nom: 'Aides et crédits d\'impôt aux entreprises', unit: 'Md€', y: 1, min: -60, max: 30, step: 1, sens: -1, fx: (A, u, P, c) => { const m = u * c.idx * c.r; A.spend('subv', m); A.add('firmMargin', m); A.add('ieff', 0.15 * u); A.add('attr', 0.2 * u); } },
+  { id: 'subv', g: 'Fiscalité des entreprises', nom: "Aides et crédits d'impôt aux entreprises", unit: 'Md€', y: 1, min: -60, max: 30, step: 1, sens: -1, fx: (A, u, P, c) => { const m = u * c.idx * c.r; A.spend('subv', m); A.add('firmMargin', m); A.add('ieff', 0.15 * u); A.add('attr', 0.2 * u); } },
   // Travail et salaires
-  { id: 'smic', g: 'Travail et salaires', nom: 'SMIC, hausse au-delà de l\'indexation', unit: '%', y: 1.4, min: -5, max: 25, step: 0.5, sens: -1, fx: (A, u, P, c) => { A.spend('subv', 1.4 * u * c.idx * c.r, { secu: 1 }, { mal: .4, vie: .4, fam: .2 }); A.add('smic', u); const m = 1.1 * u * c.idx; A.hh(dc.smic, m, 1); A.hh(dc.wages, -m, 1); A.add('jobs', -P.smicEmp * u / 100 * 2700 + P.smicAll * P.jobsLow * 0.6 * u - (u > 15 ? P.smicHi * (u - 15) / 100 * 2700 * (1 + (u - 15) / 20) : 0)); A.add('ucost', -P.smicAll * 0.6 * u * c.idx); A.add('nairu', 0.01 * u); } },
+  { id: 'smic', g: 'Travail et salaires', nom: "SMIC, hausse au-delà de l'indexation", unit: '%', y: 1.4, min: -5, max: 25, step: 0.5, sens: -1, fx: (A, u, P, c) => { A.spend('subv', 1.4 * u * c.idx * c.r, { secu: 1 }, { mal: .4, vie: .4, fam: .2 }); A.add('smic', u); const m = 1.1 * u * c.idx; A.hh(dc.smic, m, 1); A.hh(dc.wages, -m, 1); A.add('jobs', -P.smicEmp * u / 100 * 2700 + P.smicAll * P.jobsLow * 0.6 * u - (u > 15 ? P.smicHi * (u - 15) / 100 * 2700 * (1 + (u - 15) / 20) : 0)); A.add('ucost', -P.smicAll * 0.6 * u * c.idx); A.add('nairu', 0.01 * u); } },
   { id: 'cotsal', g: 'Travail et salaires', nom: 'Cotisations salariales', unit: 'Md€', y: 1, min: -100, max: 30, step: 1, sens: 1, fx: (A, u, P, c) => { const m = u * c.idx * c.r; A.rev('cot', m, { secu: 1 }, { vie: .6, mal: .2, une: .2 }); A.hh(dc.wages, -m, 1); } },
   { id: 'age', g: 'Travail et salaires', nom: 'Âge légal de départ à la retraite', unit: 'an', y: 5, min: -4, max: 4, step: 0.25, sens: 1, supply: 1, slow: 6, fx: (A, u, P, c) => { const m = 8 * u * c.idx * c.r; A.spend('presta', -m, { secu: .85, etat: .15 }, { vie: .62, comp: .23 }); A.hh(dc.pens, -m, 0); const b = 3 * u * c.idx; A.spend('presta', b, { secu: .8, ct: .2 }, { une: .5, mal: .3 }); A.hh(dc.ben, b, .9); A.add('lfs', 0.7 * u * c.sup); A.add('lfsA', 0.7 * u * c.sup); } },
   { id: 'hours', g: 'Travail et salaires', nom: 'Durée effective du travail (baisse : salaire mensuel maintenu ; hausse : heures payées ; 39 h légales valent +2 à +3 %)', unit: '%', y: 0, min: -12, max: 8, step: 0.5, sens: 0, supply: 1, fx: (A, u, P, c) => { A.add('hrs', (1 - P.rttProd) * u); A.add('wshock', u > 0 ? (1 - P.rttProd) * u : u * (1 - P.rttComp)); } },
@@ -374,22 +375,23 @@ const LEVERS = [
   { id: 'migr', g: 'Travail et salaires', nom: 'Solde migratoire', unit: 'milliers/an', y: 0, min: -200, max: 300, step: 10, sens: 0, cumul: 1, fx: (A, u, P, c) => { A.add('lfs', 0.0018 * u); A.spend('fonct', 0.006 * u * c.idx, { etat: .5, ct: .3, secu: .2 }, { mal: .2 }); A.add('G', 0.006 * u); A.add('cshock', (P.demLed || 0) * P.migrC * 0.0015 * u); } },
   // Dépenses publiques
   { id: 'gjobs', g: 'Dépenses publiques', nom: 'Emplois publics', unit: 'milliers', y: 0.055, min: -500, max: 500, step: 10, sens: -1, fx: (A, u, P, c) => { const m = 0.055 * u * c.idx * c.r; A.spend('salaires', m, { etat: .5, ct: .3, secu: .2 }, { mal: .2 }); A.add('gjobs', u); A.add('G', m / c.idx); A.hh(dc.pubw, m * 0.62, 1); } },
-  { id: 'gpoint', g: 'Dépenses publiques', nom: 'Point d\'indice des fonctionnaires', unit: '%', y: 2.4, min: -5, max: 20, step: 0.5, sens: -1, fx: (A, u, P, c) => { const m = u * 2.4 * c.idx * c.r; A.spend('salaires', m, { etat: .45, ct: .3, secu: .25 }, { mal: .25 }); A.hh(dc.pubw, m * 0.62, 1); A.rev('cot', m * 0.2, { secu: 1 }, { vie: .5, mal: .5 }); } },
-  { id: 'gfonct', g: 'Dépenses publiques', nom: 'Fonctionnement de l\'État et des opérateurs', unit: 'Md€', y: 1, min: -40, max: 40, step: 1, sens: -1, fx: (A, u, P, c) => { const m = u * c.idx * c.r; A.spend('fonct', m); A.add('G', m / c.idx); } },
+  { id: 'gpoint', g: 'Dépenses publiques', nom: "Point d'indice des fonctionnaires", unit: '%', y: 2.4, min: -5, max: 20, step: 0.5, sens: -1, fx: (A, u, P, c) => { const m = u * 2.4 * c.idx * c.r; A.spend('salaires', m, { etat: .45, ct: .3, secu: .25 }, { mal: .25 }); A.hh(dc.pubw, m * 0.62, 1); A.rev('cot', m * 0.2, { secu: 1 }, { vie: .5, mal: .5 }); } },
+  { id: 'gfonct', g: 'Dépenses publiques', nom: "Fonctionnement de l'État et des opérateurs", unit: 'Md€', y: 1, min: -40, max: 40, step: 1, sens: -1, fx: (A, u, P, c) => { const m = u * c.idx * c.r; A.spend('fonct', m); A.add('G', m / c.idx); } },
   { id: 'ipub', g: 'Dépenses publiques', nom: 'Investissement public', unit: 'Md€', y: 1, min: -30, max: 60, step: 1, sens: -1, fx: (A, u, P, c) => { const m = u * c.idx * c.r; A.spend('invest', m, { etat: .6, ct: .4 }); A.add('Ig', m / c.idx); } },
   { id: 'def', g: 'Dépenses publiques', nom: 'Défense', unit: 'Md€', y: 1, min: -20, max: 50, step: 1, sens: -1, fx: (A, u, P, c) => { const m = u * c.idx * c.r, v = m / c.idx; A.spend('fonct', 0.5 * m); A.spend('invest', 0.5 * m); A.add('G', 0.5 * v); A.add('Ig', 0.5 * v); A.add('defDem', v); A.add('mImp', 0.12 * v); } },
   { id: 'sante', g: 'Dépenses publiques', nom: 'Santé et hôpital', unit: 'Md€', y: 1, min: -30, max: 40, step: 1, sens: -1, fx: (A, u, P, c) => { const m = u * c.idx * c.r; A.spend('presta', 0.6 * m, { secu: 1 }, { mal: .6 }); A.spend('salaires', 0.4 * m, { secu: 1 }, { mal: .4 }); A.add('G', m / c.idx); A.hh(dc.pubw, 0.4 * m * 0.62, 1); const wg = P.gwOut * 0.4 * m / c.idx; A.add('gjobs', P.pubHire * wg / 0.055); A.add('Gw', (1 - P.pubHire) * wg); } },
   { id: 'educ', g: 'Dépenses publiques', nom: 'Éducation et recherche', unit: 'Md€', y: 1, min: -20, max: 40, step: 1, sens: -1, fx: (A, u, P, c) => { const m = u * c.idx * c.r; A.spend('salaires', 0.6 * m); A.spend('fonct', 0.4 * m); A.add('G', m / c.idx); A.hh(dc.pubw, 0.6 * m * 0.62, 1); A.add('eduCum', m / c.idx * c.sup); const wg = P.gwOut * 0.6 * m / c.idx; A.add('gjobs', P.pubHire * wg / 0.055); A.add('Gw', (1 - P.pubHire) * wg); } },
-  { id: 'pens', g: 'Dépenses publiques', nom: 'Revalorisation des pensions (écart à l\'inflation)', unit: 'pt', y: 4.2, min: -4, max: 6, step: 0.25, sens: -1, fx: (A, u, P, c) => { const m = u * 4.2 * c.idx * c.r; A.spend('presta', m, { secu: .85, etat: .15 }, { vie: .62, comp: .23 }); A.hh(dc.pens, m * 0.91, 0); } },
+  { id: 'pens', g: 'Dépenses publiques', nom: "Revalorisation des pensions (écart à l'inflation)", unit: 'pt', y: 4.2, min: -4, max: 6, step: 0.25, sens: -1, fx: (A, u, P, c) => { const m = u * 4.2 * c.idx * c.r; A.spend('presta', m, { secu: .85, etat: .15 }, { vie: .62, comp: .23 }); A.hh(dc.pens, m * 0.91, 0); } },
   { id: 'benlow', g: 'Dépenses publiques', nom: 'Minima sociaux et aides ciblées bas revenus', unit: 'Md€', y: 1, min: -20, max: 40, step: 1, sens: -1, fx: (A, u, P, c) => { const m = u * c.idx * c.r; A.spend('presta', m, { etat: .6, ct: .3, secu: .1 }, { fam: .1 }); A.hh(dc.low, m, .85); A.add('nairu', 0.01 * u); } },
   { id: 'benfam', g: 'Dépenses publiques', nom: 'Prestations familiales et logement', unit: 'Md€', y: 1, min: -20, max: 30, step: 1, sens: -1, fx: (A, u, P, c) => { const m = u * c.idx * c.r; A.spend('presta', m, { secu: .7, etat: .3 }, { fam: .7 }); A.hh(dc.fam, m, .95); } },
   { id: 'univ', g: 'Dépenses publiques', nom: 'Transfert forfaitaire à tous les ménages', unit: 'Md€', y: 1, min: 0, max: 60, step: 1, sens: -1, fx: (A, u, P, c) => { const m = u * c.idx * c.r; A.spend('presta', m); A.hh(dc.equal, m, .74); } },
   { id: 'dotct', g: 'Dépenses publiques', nom: 'Dotations aux collectivités', unit: 'Md€', y: 1, min: -20, max: 20, step: 0.5, sens: -1, fx: (A, u, P, c) => { const m = u * c.idx * c.r, v = m / c.idx; A.spend('fonct', 0.4 * m, { ct: 1 }); A.spend('invest', 0.35 * m, { ct: 1 }); A.add('G', 0.4 * v); A.add('Ig', 0.35 * v); A.transfer('etat', 'ct', m); } },
   { id: 'horsdem', g: 'Dépenses publiques', nom: 'Dépense sans effet sur la demande intérieure (aide au développement, versements sur une épargne bloquée)', unit: 'Md€', y: 1, min: 0, max: 40, step: 0.5, sens: -1, fx: (A, u, P, c) => { A.spend('autres', u * c.idx * c.r); } },
-  { id: 'esub', g: 'Dépenses publiques', nom: 'Bouclier sur les prix de l\'énergie', unit: 'Md€', y: 1, min: 0, max: 50, step: 1, sens: -1, fx: (A, u, P, c) => { const m = u * c.idx * c.r; A.spend('subv', m); A.add('pE', -0.8 * m / (1650 * c.idx) * 100); } },
-  // International
-  { id: 'ppb', g: 'Investissement hors budget et prix', nom: 'Financements d\'un pôle public bancaire (hors budget)', unit: 'Md€', y: 0, min: 0, max: 200, step: 5, sens: 0, fx: (A, u, P, c) => { const ue = P.ppbCap > 0 ? P.ppbCap * (1 - Math.exp(-u / P.ppbCap)) : u; A.add('ieff', P.ppbAdd * c.sup * ue / (D.Y0 * D.sh.Ie * 1.027) * 100); A.add('ppbI', P.ppbAdd * c.sup * ue); A.add('ppbD', P.ppbDebt / 100 * u * c.idx); A.spend('subv', P.ppbLoss / 100 * u * c.idx, { etat: 1 }); } },
+  { id: 'esub', g: 'Dépenses publiques', nom: "Bouclier sur les prix de l'énergie", unit: 'Md€', y: 1, min: 0, max: 50, step: 1, sens: -1, fx: (A, u, P, c) => { const m = u * c.idx * c.r; A.spend('subv', m); A.add('pE', -0.8 * m / (1650 * c.idx) * 100); } },
+  // Investissement hors budget et prix
+  { id: 'ppb', g: 'Investissement hors budget et prix', nom: "Financements d'un pôle public bancaire (hors budget)", unit: 'Md€', y: 0, min: 0, max: 200, step: 5, sens: 0, fx: (A, u, P, c) => { const ue = P.ppbCap > 0 ? P.ppbCap * (1 - Math.exp(-u / P.ppbCap)) : u; A.add('ieff', P.ppbAdd * c.sup * ue / (D.Y0 * D.sh.Ie * 1.027) * 100); A.add('ppbI', P.ppbAdd * c.sup * ue); A.add('ppbD', P.ppbDebt / 100 * u * c.idx); A.spend('subv', P.ppbLoss / 100 * u * c.idx, { etat: 1 }); } },
   { id: 'prixbloc', g: 'Investissement hors budget et prix', nom: 'Blocage de prix pris sur les marges (carburants, première nécessité)', unit: 'Md€', y: 0, min: 0, max: 40, step: 1, sens: 0, fx: (A, u, P, c) => { const m = u * c.idx, a = P.pbCap > 0 ? P.pbCap * (1 - Math.exp(-u / P.pbCap)) : u; A.add('pE', -0.8 * m / (1650 * c.idx) * 100); A.add('firmMargin', -a * c.idx); if (u - a > 0) A.spend('subv', (u - a) * c.idx, { etat: 1 }); A.rev('tva', -0.167 * m, TVA_SPLIT, { mal: .25 }); A.add('ieff', -0.05 * a); } },
+  // International
   { id: 'tariff', g: 'International', nom: 'Droits de douane aux frontières', unit: 'pt', y: 0, min: 0, max: 30, step: 1, sens: 0, fx: (A, u) => { A.add('tariff', u); } },
   { id: 'eu', g: 'International', nom: 'Contribution au budget européen', unit: 'Md€', y: 1, min: -15, max: 10, step: 0.5, sens: -1, fx: (A, u, P, c) => { A.spend('autres', u * c.idx * c.r); } }
 ];
@@ -407,11 +409,11 @@ const CUSTOM_CH = [
   { id: 'c_ecosoc', nom: 'Économies sur les prestations sociales', lever: 'benfam', neg: 1, sens: 1 },
   { id: 'c_translow', nom: 'Aide nouvelle aux ménages modestes', lever: 'benlow', sens: -1 },
   { id: 'c_transall', nom: 'Aide nouvelle à tous les ménages', lever: 'univ', sens: -1 },
-  { id: 'c_invest', nom: 'Programme d\'investissement public', lever: 'ipub', sens: -1 },
+  { id: 'c_invest', nom: "Programme d'investissement public", lever: 'ipub', sens: -1 },
   { id: 'c_aideent', nom: 'Aide nouvelle aux entreprises', lever: 'subv', sens: -1 },
   { id: 'c_cout', nom: 'Baisse du coût du travail', lever: 'cotall', neg: 1, sens: -1 },
   { id: 'c_tfp', nom: 'Gain de productivité attendu', struct: 'tfp', unit: '%' },
-  { id: 'c_lfs', nom: 'Hausse de l\'offre de travail attendue', struct: 'lfs', unit: '%' },
+  { id: 'c_lfs', nom: "Hausse de l'offre de travail attendue", struct: 'lfs', unit: '%' },
   { id: 'c_nairu', nom: 'Baisse du chômage structurel attendue', struct: 'nairu', neg: 1, unit: 'pts' }
 ];
 
@@ -462,7 +464,6 @@ const MICRO = (function () {
   const csgPens = g => g * (g < 14500 ? 0 : g < 18800 ? 0.043 : g < 29000 ? 0.074 : 0.091);
   const irBase = ALL.reduce((s, c) => s + c.w * irNow(taxable(c.y * (c.pop === 'W' ? 1.03 : 1))), 0) / 1000;
   const K_IR = 91 / irBase; // quotient familial et conjugal, réductions et crédits d'impôt : calage sur la recette observée
-  const dist = f => { const o = new Array(10).fill(0); ALL.forEach(c => { const v = c.w * f(c) / 1000; if (v) c.dw.forEach(x => o[x[0]] += v * x[1]); }); return o; };
   const cache = {};
   /* Barème : { ir: [[seuil annuel par part, taux %]…] ou null, csg: [[seuil annuel brut, taux %]…] ou null, garde: seuil mensuel net sous lequel personne ne perd } */
   function bareme(b, eti) {
@@ -470,15 +471,14 @@ const MICRO = (function () {
     const IRB = b && b.ir && b.ir.length ? b.ir.slice().sort((x, y) => x[0] - y[0]) : null, CSB = b && b.csg && b.csg.length ? b.csg.slice().sort((x, y) => x[0] - y[0]) : null;
     const one = (pop, y, react) => { // impôts annuels d'une personne seule : [IR actuel, IR nouveau, CSG actuelle, CSG nouvelle]
       const w = pop === 'W', tx = taxable(y * (w ? 1.03 : 1)), g = y * (w ? GROSS : PGROSS);
-      const ir0 = K_IR_(irNow(tx)), cs0 = w ? g * CSG_NOW : csgPens(g);
+      const ir0 = irNow(tx) * K_IR, cs0 = w ? g * CSG_NOW : csgPens(g);
       let f = 1;
       if (react && eti > 0 && y > 100000) { const t0 = marg(tx, IR_NOW) + 0.097, t1 = (IRB ? marg(tx, IRB) : marg(tx, IR_NOW)) + (CSB && w ? marg(g, CSB) : 0.097); f = Math.pow(Math.max(0.05, 1 - t1) / Math.max(0.05, 1 - t0), eti); }
-      const ir1 = IRB ? K_IR_(IRB[0][1] === 0 ? decote(bar(tx * f, IRB)) : bar(tx * f, IRB)) : ir0 * f;
+      const ir1 = IRB ? (IRB[0][1] === 0 ? decote(bar(tx * f, IRB)) : bar(tx * f, IRB)) * K_IR : ir0 * f;
       const cs1 = CSB ? (w ? bar(g * f, CSB) : Math.min(csgPens(g), bar(g, CSB))) : cs0 * f;
       if (garde && y < garde * 12 && ir1 + cs1 > ir0 + cs0) return [ir0, ir0 + cs0 - cs1, cs0, cs1]; // clause de sauvegarde : aucun perdant sous le seuil
       return [ir0, ir1, cs0, cs1];
     };
-    function K_IR_(v) { return v * K_IR; }
     let win = 0, lose = 0, n = 0, aIR = 0, aCSG = 0;
     const dIRd = new Array(10).fill(0), dCSGd = new Array(10).fill(0);
     ALL.forEach(c => { const r = one(c.pop, c.y, true), di = c.w * (r[1] - r[0]) / 1000, dc2 = c.w * (r[3] - r[2]) / 1000; c.dw.forEach(x => { dIRd[x[0]] += di * x[1]; dCSGd[x[0]] += dc2 * x[1]; }); n += c.w; if (r[1] + r[3] < r[0] + r[2] - 1) win += c.w; else if (r[1] + r[3] > r[0] + r[2] + 1) lose += c.w; if (c.pop === 'W') { aIR += di; aCSG += dc2; } });
@@ -519,9 +519,9 @@ const MICRO = (function () {
    kind 'tax' : taux en % de l'assiette ; 'cash' : euros par mois et par personne. seuils : unité des bornes. */
 const jobsBand = P => [P.jobsLow, 0.5 * (P.jobsLow + P.jobsAll), P.jobsAll, 0.4 * P.jobsAll, 1.4 * P.jobsAll];
 const ASSIETTES = [
-  { id: 'a_rev', g: 'Prélèvement sur des revenus', nom: 'Revenus d\'activité et pensions', kind: 'tax', seuil: '€ nets par mois', who: 'personnes', base: m => MICRO.revBase('ALL', m.lo, m.hi, m.marg),
+  { id: 'a_rev', g: 'Prélèvement sur des revenus', nom: "Revenus d'activité et pensions", kind: 'tax', seuil: '€ nets par mois', who: 'personnes', base: m => MICRO.revBase('ALL', m.lo, m.hi, m.marg),
     fx: (A, md, x, P, c) => { A.rev('ir', md); A.hhv(x.dec, -md, -md * x.act, -md * (1 - x.act)); } },
-  { id: 'a_sal', g: 'Prélèvement sur des revenus', nom: 'Salaires et revenus d\'activité', kind: 'tax', seuil: '€ nets par mois', who: 'actifs', base: m => MICRO.revBase('W', m.lo, m.hi, m.marg),
+  { id: 'a_sal', g: 'Prélèvement sur des revenus', nom: "Salaires et revenus d'activité", kind: 'tax', seuil: '€ nets par mois', who: 'actifs', base: m => MICRO.revBase('W', m.lo, m.hi, m.marg),
     fx: (A, md, x, P, c) => { A.rev('csg', md, { secu: 1 }, { mal: .45, fam: .10, vie: .15, aut: .12, une: .11 }); A.hhv(x.dec, -md, -md, 0); } },
   { id: 'a_pens', g: 'Prélèvement sur des revenus', nom: 'Pensions de retraite', kind: 'tax', seuil: '€ nets par mois', who: 'retraités', base: m => MICRO.revBase('R', m.lo, m.hi, m.marg),
     fx: (A, md, x, P, c) => { A.rev('csg', md, { secu: 1 }, { mal: .6, vie: .4 }); A.hhv(x.dec, -md, 0, -md); } },
@@ -533,7 +533,7 @@ const ASSIETTES = [
     fx: (A, md, x, P, c) => { A.rev('cap', md); A.hhv(dc.succ, -0.5 * md, -0.35 * md, -0.15 * md); } },
   { id: 'a_benef', g: 'Prélèvement sur les entreprises', nom: 'Bénéfices imposables des entreprises', kind: 'tax', grp: [['all', 'Toutes les entreprises', 1], ['ge', 'Grandes entreprises', .45], ['geeti', 'Grandes entreprises et ETI', .70], ['pmetpe', 'PME et TPE', .30]], who: '', base: m => { const g = ASS.a_benef.grp.find(x => x[0] === m.grp) || ASS.a_benef.grp[0]; return { n: 0, base: 270 * g[2], dec: dc.cap, act: .55, ge: g[0] === 'ge' || g[0] === 'geeti' }; },
     fx: (A, md, x, P, c) => { const u = md / c.idx, pt = u / 2.7; A.rev('is', md); A.add('isAmt', md); if (x.ge) A.add('isGe', u); A.add('ieff', -0.4 * pt * (x.ge ? 0.6 : 1)); A.add('attr', -1.0 * pt); A.hhv(dc.cap, -0.2 * md, -0.11 * md, -0.09 * md); } },
-  { id: 'a_ms', g: 'Prélèvement sur les entreprises', nom: 'Masse salariale du privé (cotisations patronales)', kind: 'tax', grp: [['b1', 'Salaires jusqu\'à 1,6 SMIC', .30], ['b2', 'De 1,6 à 2,5 SMIC', .30], ['b3', 'De 2,5 à 3,5 SMIC', .16], ['b4', 'Au-delà de 3,5 SMIC', .24], ['all', 'Tous les salaires', 1]], who: '', base: m => { const i = Math.max(0, ASS.a_ms.grp.findIndex(x => x[0] === m.grp)); return { n: 0, base: D.MSpriv * ASS.a_ms.grp[i][2], dec: dc.wages, act: 1, band: i }; },
+  { id: 'a_ms', g: 'Prélèvement sur les entreprises', nom: 'Masse salariale du privé (cotisations patronales)', kind: 'tax', grp: [['b1', "Salaires jusqu'à 1,6 SMIC", .30], ['b2', 'De 1,6 à 2,5 SMIC', .30], ['b3', 'De 2,5 à 3,5 SMIC', .16], ['b4', 'Au-delà de 3,5 SMIC', .24], ['all', 'Tous les salaires', 1]], who: '', base: m => { const i = Math.max(0, ASS.a_ms.grp.findIndex(x => x[0] === m.grp)); return { n: 0, base: D.MSpriv * ASS.a_ms.grp[i][2], dec: dc.wages, act: 1, band: i }; },
     fx: (A, md, x, P, c) => { const u = md / c.idx; A.rev('cot', md, { secu: 1 }, { mal: .30, vie: .40, fam: .12, une: .18 }); A.add('ucost', md); if (x.band === 0) { A.add('cotLowAmt', md); A.add('nairu', 0.02 * u * c.sup); } A.add('jobs', -jobsBand(P)[x.band] * u * c.sup); if (x.band >= 2) A.add('attr', -0.2 * u); } },
   { id: 'v_adultes', g: 'Versement à des personnes', nom: 'Adultes selon leur revenu', kind: 'cash', seuil: '€ nets par mois', who: 'personnes', base: m => MICRO.revBase('ALL', m.lo, m.hi, false), split: { etat: .7, secu: .3 } },
   { id: 'v_retraites', g: 'Versement à des personnes', nom: 'Retraités', kind: 'cash', who: 'retraités', pop: 17.2, dec: 'pens', act: 0, split: { secu: .85, etat: .15 }, br: { vie: .62, comp: .23 } },
@@ -541,7 +541,7 @@ const ASSIETTES = [
   { id: 'v_public', g: 'Versement à des personnes', nom: 'Agents publics', kind: 'cash', who: 'agents', pop: 5.8, dec: 'pubw', act: 1, split: { etat: .45, ct: .3, secu: .25 } },
   { id: 'v_jeunes', g: 'Versement à des personnes', nom: 'Jeunes de 18 à 24 ans', kind: 'cash', who: 'jeunes', pop: 5.5, dec: 'ben', act: 1, split: { etat: 1 } },
   { id: 'v_enfants', g: 'Versement à des personnes', nom: 'Enfants de moins de 18 ans (versé aux familles)', kind: 'cash', who: 'enfants', pop: 14.2, dec: 'fam', act: .95, split: { secu: .7, etat: .3 }, br: { fam: .7 } },
-  { id: 'v_chomeurs', g: 'Versement à des personnes', nom: 'Demandeurs d\'emploi indemnisés', kind: 'cash', who: 'allocataires', pop: 2.7, dec: 'jobs', act: 1, split: { secu: 1 }, br: { une: 1 } },
+  { id: 'v_chomeurs', g: 'Versement à des personnes', nom: "Demandeurs d'emploi indemnisés", kind: 'cash', who: 'allocataires', pop: 2.7, dec: 'jobs', act: 1, split: { secu: 1 }, br: { une: 1 } },
   { id: 'v_minima', g: 'Versement à des personnes', nom: 'Allocataires de minima sociaux', kind: 'cash', who: 'allocataires', pop: 4.3, dec: 'low', act: .85, split: { etat: .6, ct: .3, secu: .1 } },
   { id: 'v_tous', g: 'Versement à des personnes', nom: 'Tous les adultes', kind: 'cash', who: 'personnes', pop: 54.5, dec: 'equal', act: .74, split: { etat: 1 } }
 ];
@@ -565,13 +565,13 @@ const nx = t => Math.pow(1.03, t - 1); // montants en euros courants : croissanc
 const sat = (u, m0, smax, P) => (!P.taxSat || u <= m0) ? u : m0 + (smax - m0) * (1 - Math.exp(-(u - m0) / (smax - m0)));
 const SHOCKS = [
   { id: 'energie', glob: 1, nom: 'Choc énergétique', desc: 'Envolée du pétrole et du gaz', lv: ['+25 %', '+50 %', '+100 %'], fx: (I, t, i) => { decay(I, 'pen', t, [25, 50, 100][i], 0.6); decay(I, 'wd', t, -[0.3, 0.7, 1.5][i], 0.5); decay(I, 'conf', t, [0.2, 0.4, 0.8][i], 0.5); } },
-  { id: 'dette', nom: 'Attaque des marchés sur la dette', desc: 'Envolée de l\'écart de taux avec l\'Allemagne. Ampleur indiquée pour 55 % de dette détenue à l\'étranger ; elle suit ce réglage', lv: ['+1 pt', '+2 pts', '+4 pts'], fx: (I, t, i, P) => { const k = P ? 0.5 + 0.5 * P.nrShare / D.nrRef : 1; decay(I, 'spread', t, [1, 2, 4][i] * k, 0.7); decay(I, 'cspread', t, [0.5, 1, 2][i], 0.6); decay(I, 'conf', t, [0.3, 0.7, 1.5][i], 0.6); decay(I, 'eq', t, -[8, 15, 25][i], 0.6); } },
+  { id: 'dette', nom: 'Attaque des marchés sur la dette', desc: "Envolée de l'écart de taux avec l'Allemagne. Ampleur indiquée pour 55 % de dette détenue à l'étranger ; elle suit ce réglage", lv: ['+1 pt', '+2 pts', '+4 pts'], fx: (I, t, i, P) => { const k = P ? 0.5 + 0.5 * P.nrShare / D.nrRef : 1; decay(I, 'spread', t, [1, 2, 4][i] * k, 0.7); decay(I, 'cspread', t, [0.5, 1, 2][i], 0.6); decay(I, 'conf', t, [0.3, 0.7, 1.5][i], 0.6); decay(I, 'eq', t, -[8, 15, 25][i], 0.6); } },
   { id: 'panique', glob: 1, nom: 'Panique financière', desc: 'Krach du CAC 40 et gel du crédit', lv: ['−20 %', '−35 %', '−50 %'], fx: (I, t, i) => { decay(I, 'eq', t, -[20, 35, 50][i], 0.6); decay(I, 'cspread', t, [1, 2, 3.5][i], 0.5); decay(I, 'conf', t, [0.5, 1, 2][i], 0.5); decay(I, 'ieshock', t, -[2, 4, 7][i], 0.4); decay(I, 'spread', t, [0.2, 0.4, 0.8][i], 0.6); decay(I, 'wd', t, -[0.5, 1.5, 3][i], 0.5); } },
   { id: 'recession', glob: 1, nom: 'Récession mondiale', desc: 'Chute de la demande adressée à la France', lv: ['−3 %', '−6 %', '−10 %'], fx: (I, t, i) => { decay(I, 'wd', t, -[3, 6, 10][i], 0.55); decay(I, 'eq', t, -[10, 20, 35][i], 0.5); decay(I, 'pen', t, -[10, 20, 30][i], 0.5); decay(I, 'conf', t, [0.3, 0.6, 1.2][i], 0.5); decay(I, 'ieshock', t, -[1, 2, 4][i], 0.5); } },
   { id: 'commerce', glob: 1, nom: 'Guerre commerciale', desc: 'Barrières douanières contre les exportations', lv: ['Modérée', 'Forte', 'Totale'], fx: (I, t, i) => { decay(I, 'xshock', t, -[2, 4, 8][i], 0.92); decay(I, 'tariff', t, [2, 4, 8][i], 0.92); decay(I, 'ieshock', t, -[1, 2, 3.5][i], 0.6); decay(I, 'eq', t, -[4, 8, 15][i], 0.6); } },
-  { id: 'pandemie', glob: 1, nom: 'Pandémie', desc: 'Confinements et arrêt d\'activité', lv: ['Courte', 'Sévère', 'Type 2020'], fx: (I, t, i) => { const c = [3, 6.5, 11][i]; decay(I, 'cshock', t, -c, 0.3, 2); decay(I, 'ieshock', t, -[3, 7, 12][i], 0.3, 2); decay(I, 'xshock', t, -[4, 8, 15][i], 0.3, 3); decay(I, 'tour', t, -[15, 35, 60][i], 0.4, 3); decay(I, 'tfp', t, -[0.3, 0.6, 1.2][i], 0.5); decay(I, 'emp', t, [150, 450, 900][i], 0.35, 3); const s = [10, 25, 45][i], a = [15, 40, 90][i]; for (let k = 0; k < 2 && t + k < N; k++) { const f = k ? 0.3 : 1, A = acc(I, t + k); A.spend('presta', s * f, { secu: 1 }, { mal: 1 }); A.add('G', s * f); A.spend('subv', a * f); A.add('firmMargin', a * f * 0.5); A.hh(dc.wages, a * f * 0.5, 1); } } },
-  { id: 'ia', glob: 1, g: 'Intelligence artificielle', nom: 'L\'IA remplace des emplois', desc: 'Les entreprises produisent autant avec moins de salariés, surtout dans les services aux entreprises, la finance, le commerce et les fonctions administratives. Les emplois remplacés sont comptés en cinq ans. Les personnes touchées sont plus souvent cadres ou employés qualifiés : chacune perd son propre salaire, touche une allocation à proportion pendant 18 mois, et l\'État perd davantage d\'impôts et de cotisations qu\'avec un chômeur moyen. Le coût du travail économisé va pour moitié aux marges, pour 30 % à des fournisseurs d\'IA souvent étrangers', lv: ['Modérée : 500 000 emplois', 'Forte : 1,2 million', 'Massive : 2,5 millions'],
-    opts: ['Remplacement durable', 'Transition'], optNote: ['Par défaut. Hypothèse : l\'IA détruit vite et massivement des emplois dans des secteurs précis, et les personnes touchées retrouvent difficilement un poste équivalent (5 % du stock par an). Une partie d\'entre elles ne pèse plus sur les salaires (inadéquation des compétences).', 'Hypothèse : comme lors des vagues d\'automatisation passées, la perte est transitoire. Chaque vague d\'emplois détruits est retrouvée à 40 % par an (environ trois ans), et les gains de productivité se diffusent à toute l\'économie par l\'investissement.'],
+  { id: 'pandemie', glob: 1, nom: 'Pandémie', desc: "Confinements et arrêt d'activité", lv: ['Courte', 'Sévère', 'Type 2020'], fx: (I, t, i) => { const c = [3, 6.5, 11][i]; decay(I, 'cshock', t, -c, 0.3, 2); decay(I, 'ieshock', t, -[3, 7, 12][i], 0.3, 2); decay(I, 'xshock', t, -[4, 8, 15][i], 0.3, 3); decay(I, 'tour', t, -[15, 35, 60][i], 0.4, 3); decay(I, 'tfp', t, -[0.3, 0.6, 1.2][i], 0.5); decay(I, 'emp', t, [150, 450, 900][i], 0.35, 3); const s = [10, 25, 45][i], a = [15, 40, 90][i]; for (let k = 0; k < 2 && t + k < N; k++) { const f = k ? 0.3 : 1, A = acc(I, t + k); A.spend('presta', s * f, { secu: 1 }, { mal: 1 }); A.add('G', s * f); A.spend('subv', a * f); A.add('firmMargin', a * f * 0.5); A.hh(dc.wages, a * f * 0.5, 1); } } },
+  { id: 'ia', glob: 1, g: 'Intelligence artificielle', nom: "L'IA remplace des emplois", desc: "Les entreprises produisent autant avec moins de salariés, surtout dans les services aux entreprises, la finance, le commerce et les fonctions administratives. Les emplois remplacés sont comptés en cinq ans. Les personnes touchées sont plus souvent cadres ou employés qualifiés : chacune perd son propre salaire, touche une allocation à proportion pendant 18 mois, et l'État perd davantage d'impôts et de cotisations qu'avec un chômeur moyen. Le coût du travail économisé va pour moitié aux marges, pour 30 % à des fournisseurs d'IA souvent étrangers", lv: ['Modérée : 500 000 emplois', 'Forte : 1,2 million', 'Massive : 2,5 millions'],
+    opts: ['Remplacement durable', 'Transition'], optNote: ["Par défaut. Hypothèse : l'IA détruit vite et massivement des emplois dans des secteurs précis, et les personnes touchées retrouvent difficilement un poste équivalent (5 % du stock par an). Une partie d'entre elles ne pèse plus sur les salaires (inadéquation des compétences).", "Hypothèse : comme lors des vagues d'automatisation passées, la perte est transitoire. Chaque vague d'emplois détruits est retrouvée à 40 % par an (environ trois ans), et les gains de productivité se diffusent à toute l'économie par l'investissement."],
     fx: (I, t, i, P, s) => { const J = [500, 1200, 2500][i], tr = s && s.opt === 1, sh = [];
       for (let k = t; k < N; k++) { const ramp = Math.min(1, (k - t + 1) / 5);
         let stock; if (!tr) stock = J * ramp * (k - t >= 5 ? Math.pow(0.95, k - t - 4) : 1);
@@ -581,61 +581,62 @@ const SHOCKS = [
         I.nairu[k] += (tr ? 0.25 : 0.5) * stock / 31000 * 100;
         I.ieff[k] += [1, 2, 4][i] * (tr ? 1.5 : 1) * Math.max(0, 1 - (k - t) / 6);
         Object.keys(IA_SEC).forEach(id => { I.secK[id][k] -= IA_SEC[id] * stock; }); } } },
-  { id: 'iabulle', glob: 1, g: 'Intelligence artificielle', nom: 'Éclatement de la bulle de l\'IA', desc: 'Les valeurs de l\'IA s\'effondrent à Wall Street et les investissements dans les centres de données s\'arrêtent. Les États-Unis, dont la croissance en dépendait beaucoup, entrent en récession ; le dollar baisse, l\'énergie aussi. En France : Bourse en baisse (moins qu\'à New York, le CAC 40 compte peu de valeurs de l\'IA), projets de centres de données gelés, tech et numérique touchés d\'abord. Repère : bulle internet de 2000-2002 (Nasdaq −78 %, croissance française de 4,1 % en 2000 à 1,1 % en 2002)', lv: ['Correction (Nasdaq −30 %)', 'Krach (−50 %)', 'Type 2000 (−75 %)'], fx: (I, t, i) => {
+  { id: 'iabulle', glob: 1, g: 'Intelligence artificielle', nom: "Éclatement de la bulle de l'IA", desc: "Les valeurs de l'IA s'effondrent à Wall Street et les investissements dans les centres de données s'arrêtent. Les États-Unis, dont la croissance en dépendait beaucoup, entrent en récession ; le dollar baisse, l'énergie aussi. En France : Bourse en baisse (moins qu'à New York, le CAC 40 compte peu de valeurs de l'IA), projets de centres de données gelés, tech et numérique touchés d'abord. Repère : bulle internet de 2000-2002 (Nasdaq −78 %, croissance française de 4,1 % en 2000 à 1,1 % en 2002)", lv: ['Correction (Nasdaq −30 %)', 'Krach (−50 %)', 'Type 2000 (−75 %)'], fx: (I, t, i) => {
     decay(I, 'eq', t, -[10, 20, 35][i], 0.6); decay(I, 'wd', t, -[0.6, 1.5, 2.5][i], 0.6); decay(I, 'ieshock', t, -[0.8, 2, 3][i], 0.5); decay(I, 'conf', t, [0.1, 0.3, 0.6][i], 0.6);
     decay(I, 'eur', t, [2, 4, 6][i], 0.7); decay(I, 'pen', t, -[3, 6, 10][i], 0.6); decay(I.sec, 'tech', t, -[3, 8, 15][i], 0.7); decay(I.sec, 'finimmo', t, -[0.5, 1, 2][i], 0.7); } },
-  { id: 'demo', nom: 'Choc démographique', desc: 'Vieillissement accéléré, pénurie d\'actifs', lv: ['Modéré', 'Marqué', 'Fort'], fx: (I, t, i) => { const g = [0.2, 0.4, 0.8][i]; for (let k = t; k < N; k++) { const n = Math.min(5, k - t + 1); I.lfs[k] -= g * n; const A = acc(I, k); A.spend('presta', [1.5, 3, 6][i] * n, { secu: 1 }, { vie: .5, mal: .3, aut: .2 }); A.hh(dc.pens, [0.8, 1.6, 3.2][i] * n, 0); } } },
+  { id: 'demo', nom: 'Choc démographique', desc: "Vieillissement accéléré, pénurie d'actifs", lv: ['Modéré', 'Marqué', 'Fort'], fx: (I, t, i) => { const g = [0.2, 0.4, 0.8][i]; for (let k = t; k < N; k++) { const n = Math.min(5, k - t + 1); I.lfs[k] -= g * n; const A = acc(I, k); A.spend('presta', [1.5, 3, 6][i] * n, { secu: 1 }, { vie: .5, mal: .3, aut: .2 }); A.hh(dc.pens, [0.8, 1.6, 3.2][i] * n, 0); } } },
   { id: 'climat', nom: 'Catastrophe climatique', desc: 'Destructions, récoltes perdues, reconstruction', lv: ['Régionale', 'Majeure', 'Extrême'], fx: (I, t, i) => { I.kdes[t] += [0.3, 0.8, 2.0][i]; decay(I, 'agri', t, -[5, 12, 25][i], 0.4); decay(I, 'tour', t, -[3, 8, 15][i], 0.5); decay(I, 'cshock', t, -[0.2, 0.6, 1.5][i], 0.3, 2); I.pInd[t] += [0.2, 0.5, 1.0][i]; decay(I, 'tfp', t, -[0.05, 0.15, 0.4][i], 0.9); const r = [5, 15, 40][i]; [0.4, 0.35, 0.25].forEach((f, k) => { if (t + k < N) { const A = acc(I, t + k); A.spend('invest', r * f, { etat: .6, ct: .4 }); A.add('Ig', r * f); I.ihshock[t + k] += [1, 3, 7][i] * f * 2; } }); } },
   /* ----- Chocs ajoutés le 1er décembre 2026 ----- */
   // BCE et marchés
-  { id: 'qe', glob: 1, g: 'BCE et marchés', nom: 'Rachats massifs de dette par la BCE (assouplissement quantitatif)', desc: 'La BCE achète de la dette publique de la zone euro pendant deux ans et la garde trois ans avant de la laisser s\'éteindre. Taux à dix ans et écart avec l\'Allemagne en baisse, actions en hausse, euro en baisse. Montant : stock acheté, en % du PIB de la zone euro. Se cumule avec le curseur « Rachats de dette par la BCE » du pilotage', lv: ['5 % du PIB', '10 % (type 2015)', '20 % (type 2020)'], fx: (I, t, i) => shape(I, 'qe', t, [5, 10, 20][i], [0.5, 1, 1, 1, 1], 0.88) },
+  { id: 'qe', glob: 1, g: 'BCE et marchés', nom: 'Rachats massifs de dette par la BCE (assouplissement quantitatif)', desc: "La BCE achète de la dette publique de la zone euro pendant deux ans et la garde trois ans avant de la laisser s'éteindre. Taux à dix ans et écart avec l'Allemagne en baisse, actions en hausse, euro en baisse. Montant : stock acheté, en % du PIB de la zone euro. Se cumule avec le curseur « Rachats de dette par la BCE » du pilotage", lv: ['5 % du PIB', '10 % (type 2015)', '20 % (type 2020)'], fx: (I, t, i) => shape(I, 'qe', t, [5, 10, 20][i], [0.5, 1, 1, 1, 1], 0.88) },
   { id: 'qt', glob: 1, g: 'BCE et marchés', nom: 'Revente accélérée de dette par la BCE', desc: 'La BCE réduit son portefeuille plus vite que prévu, en vendant des titres : effets inverses des rachats (taux longs et écart en hausse, actions en baisse, euro plus fort)', lv: ['3 % du PIB', '6 %', '10 %'], fx: (I, t, i) => shape(I, 'qe', t, -[3, 6, 10][i], [0.5, 1, 1, 1, 1], 0.9) },
-  { id: 'tpi', g: 'BCE et marchés', nom: 'Bouclier de la BCE contre une attaque des marchés', desc: 'À combiner avec « Attaque des marchés sur la dette ». La BCE plafonne l\'écart de taux de la France à 0,5 point au-dessus de la référence (réglable). « Sous conditions » : elle n\'intervient que l\'année qui suit un déficit sous 3 % ou un effort d\'au moins 0,5 point de PIB, comme l\'exige le vrai bouclier (TPI, 2022). « Refus » : elle annonce qu\'elle n\'interviendra pas, et les marchés poussent l\'écart 30 % plus haut', lv: ['Sous conditions', 'Sans condition', 'Refus'], fx: (I, t, i) => { for (let k = t; k < N; k++) I.tpi[k] = i + 1; } },
+  { id: 'tpi', g: 'BCE et marchés', nom: 'Bouclier de la BCE contre une attaque des marchés', desc: "À combiner avec « Attaque des marchés sur la dette ». La BCE plafonne l'écart de taux de la France à 0,5 point au-dessus de la référence (réglable). « Sous conditions » : elle n'intervient que l'année qui suit un déficit sous 3 % ou un effort d'au moins 0,5 point de PIB, comme l'exige le vrai bouclier (TPI, 2022). « Refus » : elle annonce qu'elle n'interviendra pas, et les marchés poussent l'écart 30 % plus haut", lv: ['Sous conditions', 'Sans condition', 'Refus'], fx: (I, t, i) => { for (let k = t; k < N; k++) I.tpi[k] = i + 1; } },
   // Finance et crédit
   { id: 'immo', g: 'Finance et crédit', nom: 'Krach immobilier', desc: 'Baisse des prix des logements en euros constants, étalée sur trois ans, puis lente remontée. Construction en recul, ménages moins riches, droits de mutation en baisse pour les départements (15 Md€ par an), banques plus prudentes. Repère : à Paris, environ un tiers de baisse entre 1991 et 1997', lv: ['−10 %', '−20 %', '−30 %'], fx: (I, t, i) => { const h = [10, 20, 30][i], f = [0.4, 0.8, 1, 0.95];
+    const fc = [0.4, 0.8, 1, 0.8, 0.6]; // la construction repart avant les prix
     for (let k = t; k < N; k++) { const j = k - t, fk = j < f.length ? f[j] : f[f.length - 1] * Math.pow(0.95, j - f.length + 1);
-      const fi = [0.4, 0.8, 1, 0.8, 0.6][j] !== undefined ? [0.4, 0.8, 1, 0.8, 0.6][j] : 0.6 * Math.pow(0.7, j - 4); // la construction repart avant les prix
+      const fi = j < fc.length ? fc[j] : 0.6 * Math.pow(0.7, j - 4);
       I.ihshock[k] -= 0.6 * h * fi; I.cshock[k] -= 0.04 * h * fk; I.sec.finimmo[k] -= 0.1 * h * fk; acc(I, k).rev('cap', -15 * h / 100 * fk * nx(k), { ct: 1 }); }
     decay(I, 'cspread', t, 0.02 * h, 0.6); decay(I, 'eq', t, -0.4 * h, 0.6); decay(I, 'conf', t, 0.01 * h, 0.6); } },
-  { id: 'banque', g: 'Finance et crédit', nom: 'Crise bancaire et resserrement du crédit', desc: 'Les banques prêtent moins et plus cher, surtout aux PME, aux TPE et pour le logement. L\'État recapitalise (dette en plus, remboursée au rythme de 10 % par an) et prend une partie des pertes. Différent de la panique boursière, qui porte sur les prix des actions. Repères : Crédit suisse et banques américaines en 2023, crise de 2008 et Dexia', lv: ['Tensions (type 2023)', 'Crise (type 2008)', 'Crise systémique'], fx: (I, t, i) => {
+  { id: 'banque', g: 'Finance et crédit', nom: 'Crise bancaire et resserrement du crédit', desc: "Les banques prêtent moins et plus cher, surtout aux PME, aux TPE et pour le logement. L'État recapitalise (dette en plus, remboursée au rythme de 10 % par an) et prend une partie des pertes. Différent de la panique boursière, qui porte sur les prix des actions. Repères : Credit Suisse et banques américaines en 2023, crise de 2008 et Dexia", lv: ['Tensions (type 2023)', 'Crise (type 2008)', 'Crise systémique'], fx: (I, t, i) => {
     decay(I, 'cspread', t, [0.4, 1.5, 3][i], 0.6); decay(I, 'ieshock', t, -[1, 4, 8][i], 0.5); decay(I, 'ihshock', t, -[1, 5, 10][i], 0.5); decay(I, 'conf', t, [0.2, 0.6, 1.2][i], 0.6);
     decay(I, 'eq', t, -[8, 25, 40][i], 0.6); decay(I, 'spread', t, [0.05, 0.3, 0.7][i], 0.6); decay(I, 'wd', t, -[0, 1, 2.5][i], 0.5); decay(I.sec, 'finimmo', t, -[1, 4, 8][i], 0.7);
     I.ppbD[t] += [0, 20, 60][i]; const l = [0, 2, 8][i]; if (l) [1, 0.5].forEach((f, k) => { if (t + k < N) acc(I, t + k).spend('autres', l * f, { etat: 1 }); }); } },
   // Commerce mondial
-  { id: 'tarUS', glob: 1, g: 'Commerce mondial', nom: 'Hausse des droits de douane américains', desc: 'Droits en plus des 15 % de l\'accord de juillet 2025, exemptions de l\'aéronautique et de la pharmacie levées. Les États-Unis achètent environ 8 % des biens exportés par la France (48,6 Md€ en 2024). Les exportateurs absorbent une partie du droit sur leurs marges. Pas de riposte européenne : pour l\'ajouter, voir « Guerre commerciale »', lv: ['+10 pts', '+25 pts', '+50 pts'], fx: (I, t, i) => {
+  { id: 'tarUS', glob: 1, g: 'Commerce mondial', nom: 'Hausse des droits de douane américains', desc: "Droits en plus des 15 % de l'accord de juillet 2025, exemptions de l'aéronautique et de la pharmacie levées. Les États-Unis achètent environ 8 % des biens exportés par la France (48,6 Md€ en 2024). Les exportateurs absorbent une partie du droit sur leurs marges. Pas de riposte européenne : pour l'ajouter, voir « Guerre commerciale »", lv: ['+10 pts', '+25 pts', '+50 pts'], fx: (I, t, i) => {
     decay(I, 'xshock', t, -[0.6, 1.4, 2.5][i], 0.92); decay(I, 'wd', t, -[0.2, 0.5, 1][i], 0.7); decay(I, 'ieshock', t, -[0.4, 0.8, 1.6][i], 0.5); decay(I, 'eq', t, -[3, 6, 12][i], 0.6); decay(I, 'firmMargin', t, -[1.5, 3.5, 6][i], 0.92);
     decay(I.sec, 'luxe', t, -[2, 5, 9][i], 0.9); decay(I.sec, 'aero', t, -[2, 5, 10][i], 0.9); decay(I.sec, 'agri', t, -[0.5, 1, 2][i], 0.9); } },
-  { id: 'tarCN', g: 'Commerce mondial', nom: 'Hausse des droits de douane chinois', desc: 'La Chine taxe les produits français. Elle achète 4 % des biens exportés par la France : aéronautique, luxe, cosmétiques, boissons, produits agricoles. Repères : droits sur le cognac (juillet 2025) et sur le porc (décembre 2025). Le niveau le plus fort gèle aussi les commandes d\'Airbus', lv: ['Ciblés (cognac, porc, lait)', '+25 pts sur tout', 'Rupture (+60 pts)'], fx: (I, t, i) => {
+  { id: 'tarCN', g: 'Commerce mondial', nom: 'Hausse des droits de douane chinois', desc: "La Chine taxe les produits français. Elle achète 4 % des biens exportés par la France : aéronautique, luxe, cosmétiques, boissons, produits agricoles. Repères : droits sur le cognac (juillet 2025) et sur le porc (décembre 2025). Le niveau le plus fort gèle aussi les commandes d'Airbus", lv: ['Ciblés (cognac, porc, lait)', '+25 pts sur tout', 'Rupture (+60 pts)'], fx: (I, t, i) => {
     decay(I, 'xshock', t, -[0.1, 0.65, 1.8][i], 0.92); decay(I, 'eq', t, -[1, 5, 12][i], 0.6); decay(I, 'ieshock', t, -[0, 0.5, 1.2][i], 0.5); decay(I, 'firmMargin', t, -[0.3, 2, 4][i], 0.92);
     decay(I.sec, 'agri', t, -[1.5, 2, 4][i], 0.9); decay(I.sec, 'luxe', t, -[0.5, 4, 10][i], 0.9); decay(I.sec, 'aero', t, -[0, 2, 10][i], 0.9); } },
-  { id: 'chine', glob: 1, g: 'Commerce mondial', nom: 'Afflux de produits chinois à bas prix', desc: 'Les surcapacités chinoises s\'écoulent en Europe : voitures électriques, acier, chimie, machines. Les prix baissent, mais l\'industrie et l\'automobile perdent des parts de marché, en France comme chez ses voisins. Repère : la Chine fournit environ un dixième des biens importés par la France ; déficit bilatéral de 47 Md€ en 2024', lv: ['Ciblé (voitures, acier)', 'Large', 'Massif'], fx: (I, t, i) => {
+  { id: 'chine', glob: 1, g: 'Commerce mondial', nom: 'Afflux de produits chinois à bas prix', desc: "Les surcapacités chinoises s'écoulent en Europe : voitures électriques, acier, chimie, machines. Les prix baissent, mais l'industrie et l'automobile perdent des parts de marché, en France comme chez ses voisins. Repère : la Chine fournit environ un dixième des biens importés par la France ; déficit bilatéral de 47 Md€ en 2024", lv: ['Ciblé (voitures, acier)', 'Large', 'Massif'], fx: (I, t, i) => {
     shape(I, 'mImp', t, [5, 12, 25][i], [0.4, 0.75, 1], 0.97); shape(I, 'pInd', t, -[0.1, 0.25, 0.5][i], [0.4, 0.75, 1], 1);
     for (let k = t; k < Math.min(N, t + 4); k++) I.wCN[k] -= [1, 2, 4][i];
     shape(I.sec, 'auto', t, -[3, 8, 15][i], [0.4, 0.75, 1], 0.95); shape(I.sec, 'indus', t, -[0.8, 2, 4][i], [0.4, 0.75, 1], 0.95); decay(I, 'ieshock', t, -[0.3, 0.8, 1.6][i], 0.6); } },
-  { id: 'appro', glob: 1, g: 'Commerce mondial', nom: 'Rupture d\'approvisionnement', desc: 'Pénurie de semi-conducteurs, de métaux ou de composants : la production s\'arrête faute de pièces et les prix montent. Automobile, aéronautique, tech et industrie d\'abord. Repère : 2021-2022. Le niveau le plus fort suppose un blocus de Taïwan', lv: ['Pénuries ciblées', 'Type 2021-2022', 'Blocus de Taïwan'], fx: (I, t, i) => {
+  { id: 'appro', glob: 1, g: 'Commerce mondial', nom: "Rupture d'approvisionnement", desc: "Pénurie de semi-conducteurs, de métaux ou de composants : la production s'arrête faute de pièces et les prix montent. Automobile, aéronautique, tech et industrie d'abord. Repère : 2021-2022. Le niveau le plus fort suppose un blocus de Taïwan", lv: ['Pénuries ciblées', 'Type 2021-2022', 'Blocus de Taïwan'], fx: (I, t, i) => {
     decay(I, 'tfp', t, -[0.3, 0.8, 2.5][i], 0.4); shape(I, 'pInd', t, [0.4, 1.2, 3][i], [0.6, 1], 1); decay(I, 'xshock', t, -[0.5, 1.5, 5][i], 0.4); decay(I, 'ieshock', t, -[0.5, 1.5, 5][i], 0.5);
     decay(I, 'eq', t, -[3, 8, 25][i], 0.6); decay(I, 'wd', t, -[0.3, 1, 4][i], 0.5); decay(I, 'conf', t, [0, 0.2, 1][i], 0.5);
     decay(I.sec, 'auto', t, -[5, 12, 30][i], 0.4); decay(I.sec, 'aero', t, -[2, 6, 15][i], 0.4); decay(I.sec, 'tech', t, -[2, 5, 15][i], 0.5); decay(I.sec, 'indus', t, -[1, 2, 5][i], 0.4); } },
   // France
-  { id: 'social', g: 'France', nom: 'Grand mouvement social', desc: 'Une partie de la production est perdue l\'année du mouvement, puis en partie rattrapée l\'année suivante. Gilets jaunes : 10 Md€ par an de mesures pour les ménages modestes à partir de l\'année suivante, comme en décembre 2018. Mai 68 : trois à cinq semaines de grève, puis hausse des salaires et du SMIC. À Grenelle : salaires +10 à 15 %, SMIG +35 % ; transposé ici à salaires +6 % et SMIC +10 %, car le SMIC actuel est bien plus proche des autres salaires que le SMIG de 1968', lv: ['Grève longue (1995, 2019)', 'Révolte type Gilets jaunes', 'Grève générale type Mai 68'], fx: (I, t, i, P) => {
+  { id: 'social', g: 'France', nom: 'Grand mouvement social', desc: "Une partie de la production est perdue l'année du mouvement, puis en partie rattrapée l'année suivante. Gilets jaunes : 10 Md€ par an de mesures pour les ménages modestes à partir de l'année suivante, comme en décembre 2018. Mai 68 : trois à cinq semaines de grève, puis hausse des salaires et du SMIC. À Grenelle : salaires +10 à 15 %, SMIG +35 % ; transposé ici à salaires +6 % et SMIC +10 %, car le SMIC actuel est bien plus proche des autres salaires que le SMIG de 1968", lv: ['Grève longue (1995, 2019)', 'Révolte type Gilets jaunes', 'Grève générale type Mai 68'], fx: (I, t, i, P) => {
     const nxt = (k, v) => { if (t + 1 < N) I[k][t + 1] += v; };
     if (i === 0) { I.cshock[t] -= 0.25; I.xshock[t] -= 0.3; I.ieshock[t] -= 0.3; I.tour[t] -= 2; nxt('cshock', 0.1); nxt('xshock', 0.1); }
     if (i === 1) { I.cshock[t] -= 0.4; I.tour[t] -= 5; I.conf[t] += 0.2; for (let k = t + 1; k < N; k++) { const A = acc(I, k), m = 10 * nx(k) / nx(t + 1); A.spend('presta', m, { etat: 1 }); A.hh(dc.smic, m, 0.85); } }
     if (i === 2) { I.cshock[t] -= 1.2; I.ieshock[t] -= 3; I.xshock[t] -= 2.5; I.tour[t] -= 8; I.tfp[t] -= 0.6; I.conf[t] += 0.6; decay(I, 'eq', t, -15, 0.5); decay(I, 'spread', t, 0.3, 0.5);
       nxt('cshock', 0.8); nxt('ieshock', 2); nxt('xshock', 2);
       for (let k = t; k < N; k++) { I.wshock[k] += k === t ? 3 : 6; LEV.smic.fx(acc(I, k), k === t ? 5 : 10, P, { idx: nx(k), r: 1, sup: 1 }); } } } },
-  { id: 'desep', g: 'France', nom: 'Les ménages puisent dans leur épargne', desc: 'Le taux d\'épargne des ménages, autour de 18 % du revenu, baisse. À −3 points, il revient à son niveau d\'avant 2020. La consommation repart sans dépense publique', lv: ['−1 pt', '−2 pts', '−3 pts'], fx: (I, t, i) => shape(I, 'conf', t, -[1, 2, 3][i], [0.6, 1, 1, 1], 0.85) },
-  { id: 'precau', g: 'France', nom: 'Les ménages épargnent par précaution', desc: 'Le taux d\'épargne, déjà élevé, monte encore : la consommation recule, les revenus aussi, et l\'épargne totale finit par moins monter que voulu (paradoxe de l\'épargne)', lv: ['+1 pt', '+2 pts', '+3 pts'], fx: (I, t, i) => shape(I, 'conf', t, [1, 2, 3][i], [0.7, 1, 0.8], 0.75) },
+  { id: 'desep', g: 'France', nom: 'Les ménages puisent dans leur épargne', desc: "Le taux d'épargne des ménages, autour de 18 % du revenu, baisse. À −3 points, il revient à son niveau d'avant 2020. La consommation repart sans dépense publique", lv: ['−1 pt', '−2 pts', '−3 pts'], fx: (I, t, i) => shape(I, 'conf', t, -[1, 2, 3][i], [0.6, 1, 1, 1], 0.85) },
+  { id: 'precau', g: 'France', nom: 'Les ménages épargnent par précaution', desc: "Le taux d'épargne, déjà élevé, monte encore : la consommation recule, les revenus aussi, et l'épargne totale finit par moins monter que voulu (paradoxe de l'épargne)", lv: ['+1 pt', '+2 pts', '+3 pts'], fx: (I, t, i) => shape(I, 'conf', t, [1, 2, 3][i], [0.7, 1, 0.8], 0.75) },
   // Europe et géopolitique
-  { id: 'guerre', glob: 1, g: 'Europe et géopolitique', nom: 'Guerre en Europe et réarmement', desc: 'Dépenses de défense en plus, en points de PIB, atteintes en trois ans et payées par la dette française (part payée par des dons européens réglable en mode expert). Énergie plus chère, ménages inquiets, Bourse et tourisme en recul, demande européenne plus faible', lv: ['Tensions : +0,5 pt de PIB', 'Guerre aux portes de l\'UE : +1 pt', 'France engagée : +2 pts'], fx: (I, t, i, P) => {
+  { id: 'guerre', glob: 1, g: 'Europe et géopolitique', nom: 'Guerre en Europe et réarmement', desc: 'Dépenses de défense en plus, en points de PIB, atteintes en trois ans et payées par la dette française (part payée par des dons européens réglable en mode expert). Énergie plus chère, ménages inquiets, Bourse et tourisme en recul, demande européenne plus faible', lv: ['Tensions : +0,5 pt de PIB', "Guerre aux portes de l'UE : +1 pt", 'France engagée : +2 pts'], fx: (I, t, i, P) => {
     const pts = [0.5, 1, 2][i];
     for (let k = t; k < N; k++) { const f = Math.min(1, (k - t + 1) / 3), A = acc(I, k), c = { idx: nx(k), r: 1, sup: 1 }; LEV.def.fx(A, pts * 30.5 * f, P, c); if (P && P.defEU) A.rev('horspo', P.defEU / 100 * pts * 30.5 * f * c.idx, { etat: 1 }); }
     decay(I, 'pen', t, [10, 30, 60][i], 0.6); decay(I, 'conf', t, [0.2, 0.5, 1][i], 0.6); decay(I, 'eq', t, -[5, 12, 25][i], 0.6); decay(I, 'wd', t, -[0.3, 1, 2.5][i], 0.6); decay(I, 'spread', t, [0, 0.1, 0.3][i], 0.7); decay(I, 'tour', t, -[2, 6, 15][i], 0.6); } },
-  { id: 'relance', glob: 1, g: 'Europe et géopolitique', nom: 'Plan de relance européen (emprunt commun)', desc: 'L\'Union européenne emprunte et verse des subventions : la France investit sans creuser sa dette. Versements étalés sur quatre ans ; les partenaires investissent aussi, ce qui soutient la demande. Le remboursement, après 2037, n\'est pas compté. Repère : plan de 2020, environ 40 Md€ de subventions pour la France', lv: ['20 Md€ pour la France', '40 Md€ (type 2020)', '100 Md€ (rapport Draghi)'], fx: (I, t, i) => {
+  { id: 'relance', glob: 1, g: 'Europe et géopolitique', nom: 'Plan de relance européen (emprunt commun)', desc: "L'Union européenne emprunte et verse des subventions : la France investit sans creuser sa dette. Versements étalés sur quatre ans ; les partenaires investissent aussi, ce qui soutient la demande. Le remboursement, après 2037, n'est pas compté. Repère : plan de 2020, environ 40 Md€ de subventions pour la France", lv: ['20 Md€ pour la France', '40 Md€ (type 2020)', '100 Md€ (rapport Draghi)'], fx: (I, t, i) => {
     const tot = [20, 40, 100][i];
     for (let k = t; k < Math.min(N, t + 4); k++) { const A = acc(I, k), m = tot / 4; A.spend('invest', m, { etat: 0.6, ct: 0.4 }); A.add('Ig', m / nx(k)); A.rev('horspo', m, { etat: 0.6, ct: 0.4 }); I.wd[k] += [0.2, 0.4, 1][i]; }
     shape(I, 'spread', t, -[0.05, 0.1, 0.2][i], [1, 1, 1, 1], 0.9); decay(I, 'eq', t, [1, 2, 4][i], 0.7); } },
-  { id: 'paix', glob: 1, g: 'Europe et géopolitique', nom: 'Paix en Ukraine et reconstruction', desc: 'Énergie moins chère, ménages rassurés, Bourse en hausse. Le niveau le plus fort ajoute la reconstruction (Banque mondiale, février 2026 : 588 milliards de dollars sur dix ans), avec des commandes pour l\'industrie européenne. Les dépenses de défense ne baissent pas', lv: ['Cessez-le-feu fragile', 'Paix durable', 'Paix et reconstruction'], fx: (I, t, i) => {
+  { id: 'paix', glob: 1, g: 'Europe et géopolitique', nom: 'Paix en Ukraine et reconstruction', desc: "Énergie moins chère, ménages rassurés, Bourse en hausse. Le niveau le plus fort ajoute la reconstruction (Banque mondiale, février 2026 : 588 milliards de dollars sur dix ans), avec des commandes pour l'industrie européenne. Les dépenses de défense ne baissent pas", lv: ['Cessez-le-feu fragile', 'Paix durable', 'Paix et reconstruction'], fx: (I, t, i) => {
     decay(I, 'pen', t, -[4, 10, 12][i], 0.85); decay(I, 'conf', t, -[0.1, 0.25, 0.3][i], 0.6); decay(I, 'eq', t, [2, 5, 8][i], 0.7); decay(I, 'tour', t, [0.5, 1, 2][i], 0.7);
     shape(I, 'wd', t, [0, 0.2, 0.8][i], [0.5, 1, 1, 1, 1], 0.7); shape(I.sec, 'indus', t, [0, 0.3, 1.5][i], [0.5, 1, 1, 1, 1], 0.7); shape(I.sec, 'constr', t, [0, 0.2, 1][i], [0.5, 1, 1, 1, 1], 0.7); } },
   ...[1, 2, 3].map(n => ({ id: 'sec' + n, g: 'Secteurs', custom: 1, nom: 'Choc sectoriel ' + n, desc: 'Choc sur un secteur choisi', lv: ['—'], fx: (I, t, i, P, s) => secShock(I, t, P, s) }))
@@ -648,7 +649,7 @@ const SHOCK_GROUPS = ['Monde et énergie', 'Commerce mondial', 'BCE et marchés'
 // capacité : la production manque, remplacée par des importations (marché intérieur) ou perdue (exportations), avec un peu d'inflation
 const SEC_PRESETS = [
   { nom: 'Fin du thermique (2035)', sec: 'auto', amp: -25, dur: 'perm', nat: 'deb', year: 2035 },
-  { nom: 'Commandes d\'Airbus gelées', sec: 'aero', amp: -20, dur: 'temp', nat: 'deb', year: 2028 },
+  { nom: "Commandes d'Airbus gelées", sec: 'aero', amp: -20, dur: 'temp', nat: 'deb', year: 2028 },
   { nom: 'Attentats, tourisme en chute (type 2015-2016)', sec: 'tour', amp: -4, dur: 'temp', nat: 'deb', year: 2028 },
   { nom: 'Coup de frein du luxe en Chine', sec: 'luxe', amp: -15, dur: 'temp', nat: 'deb', year: 2028 },
   { nom: 'Fermetures de grands sites industriels', sec: 'indus', amp: -5, dur: 'perm', nat: 'cap', year: 2028 }
@@ -678,11 +679,11 @@ const PILOT = [
   { id: 'ecb', nom: 'Taux de dépôt de la BCE', unit: '%', min: 0, max: 7, step: 0.25, def: null, abs: 'ecbBase' },
   { id: 'spread', nom: 'Écart de taux France-Allemagne, choc', unit: 'pts', min: -1, max: 5, step: 0.1, def: 0 },
   { id: 'wd', nom: 'Demande mondiale adressée à la France', unit: '%', min: -15, max: 10, step: 0.5, def: 0 },
-  { id: 'pen', nom: 'Prix de l\'énergie importée', unit: '%', min: -50, max: 150, step: 5, def: 0 },
-  { id: 'eur', nom: 'Taux de change de l\'euro', unit: '%', min: -25, max: 25, step: 1, def: 0 },
+  { id: 'pen', nom: "Prix de l'énergie importée", unit: '%', min: -50, max: 150, step: 5, def: 0 },
+  { id: 'eur', nom: "Taux de change de l'euro", unit: '%', min: -25, max: 25, step: 1, def: 0 },
   { id: 'emp', nom: 'Emploi, choc direct', unit: 'milliers', min: -1000, max: 1000, step: 25, def: 0 },
   { id: 'tfp', nom: 'Productivité, choc de niveau', unit: '%', min: -5, max: 8, step: 0.25, def: 0 },
-  { id: 'conf', nom: 'Taux d\'épargne des ménages, choc', unit: 'pts', min: -4, max: 6, step: 0.25, def: 0 },
+  { id: 'conf', nom: "Taux d'épargne des ménages, choc", unit: 'pts', min: -4, max: 6, step: 0.25, def: 0 },
   { id: 'wshock', nom: 'Salaires du privé, choc de niveau', unit: '%', min: -5, max: 10, step: 0.5, def: 0 },
   { id: 'qe', nom: 'Rachats de dette par la BCE (stock en plus, % du PIB de la zone euro)', unit: '% PIB', min: -10, max: 30, step: 1, def: 0 },
   { id: 'wDE', part: 1, pays: 'Allemagne', nom: 'Allemagne : hausse annuelle du coût du travail', unit: '% par an', min: 0, max: 8, step: 0.1, def: null, abs: 'wDE0' },
@@ -734,7 +735,7 @@ function buildImpulses(P, B, prog, shocks, pilot, scen) {
   (prog && prog.measures || []).forEach(m => {
     if (m.off) return;
     if (m.bar) {
-      const info = MICRO.bareme(m.bar, P.eti), g = v => v > 0 ? v * F.good : v, ir = info.dIRd.map(g), cs = info.dCSGd.map(g), irE = F.cpt ? info.dIRd : ir, csE = F.cpt ? info.dCSGd : cs, sE = F.cpt ? (sum(info.dIRd) + sum(info.dCSGd)) : 0;
+      const info = MICRO.bareme(m.bar, P.eti), g = v => v > 0 ? v * F.good : v, ir = info.dIRd.map(g), cs = info.dCSGd.map(g), irE = F.cpt ? info.dIRd : ir, csE = F.cpt ? info.dCSGd : cs;
       for (let t = 1; t < N; t++) { const f = phase(m, t); if (!f) continue; const k = f * B.Yn[t] / B.Yn[1], sIR = sum(ir) * k, sCS = sum(cs) * k, A = acc(I, t);
         A.rev('ir', sIR); A.rev('csg', sCS, { secu: 1 }, { mal: .45, fam: .10, vie: .15, aut: .12, une: .11 });
         const eIR = sum(irE) * k, eCS = sum(csE) * k; A.hhv(irE, -k, -eIR * info.actIR, -eIR * (1 - info.actIR)); A.hhv(csE, -k, -eCS * info.actCSG, -eCS * (1 - info.actCSG));
@@ -812,7 +813,7 @@ function simulate(P, B, I, opt) {
   // crises mondiales : trajectoire des prix avec la seule crise, supposée commune aux partenaires commerciaux
   const pw = (I.shockOnly && !opt._inner) ? simulate(P, B, I.shockOnly, Object.assign({}, opt, { _inner: true, sanctions: false })).pht : null;
   const fill0 = () => {
-    const t = 0; R.gdpG[0] = B.g[0]; R.gdpN[0] = B.Yn[0]; R.infl[0] = B.pi[0]; R.u[0] = B.u[0]; R.empK[0] = B.E[0];
+    R.gdpG[0] = B.g[0]; R.gdpN[0] = B.Yn[0]; R.infl[0] = B.pi[0]; R.u[0] = B.u[0]; R.empK[0] = B.E[0];
     R.def[0] = B.def[0] / B.Yn[0] * 100; R.solde[0] = -R.def[0]; R.debt[0] = B.D[0] / B.Yn[0] * 100; R.debtMd[0] = B.D[0]; R.int[0] = B.int[0]; R.intPct[0] = B.int[0] / B.Yn[0] * 100;
     R.prim[0] = -(B.def[0] - B.int[0]) / B.Yn[0] * 100; R.pa[0] = B.rdbrG[0]; R.paLvl[0] = 100; R.bal[0] = B.bal[0]; R.oat[0] = B.oat[0]; R.spread[0] = P.spreadBase; R.ecb[0] = B.ecb[0]; R.cac[0] = B.cac[0];
     R.wageG[0] = 2.4; R.margin[0] = D.margin0; R.potG[0] = B.gpot[0]; R.pen[0] = 100; R.gapV[0] = B.gap[0]; R.po[0] = 43.9; R.depPct[0] = 57.1; R.recMd[0] = B.rec[0]; R.depMd[0] = B.dep[0];
@@ -855,7 +856,7 @@ function simulate(P, B, I, opt) {
     // IA : seule la part du coût du travail économisé qui n'est ni gardée en marges ni payée à l'étranger fait baisser les prix
     const tfpP = tfp - Math.min(1, P.iaMarg + P.iaImp) * I.tfpIA[t], dprod = tfpP - S.tfpE;
     const lfs = I.lfs[t], nairu = I.nairu[t], hrs = I.hrs[t], dhrs = I.hrs[t] - I.hrs[t - 1];
-    const dpInd = (I.pInd[t] - I.pInd[t - 1]) + 0; const dpE = (I.pE[t] - I.pE[t - 1]) + 0.01 * (I.pen[t] - I.pen[t - 1]);
+    const dpInd = I.pInd[t] - I.pInd[t - 1], dpE = (I.pE[t] - I.pE[t - 1]) + 0.01 * (I.pen[t] - I.pen[t - 1]);
     const ucLab = I.ucost[t] / (D.MSpriv * 1.3 * nom) * 100, ucLabPrev = I.ucost[t - 1] / (D.MSpriv * 1.3 * B.nom[t - 1]) * 100;
     const dUc = (ucLab - ucLabPrev) * 0.6;
     const dG = I.G[t], dIg = I.Ig[t];
@@ -867,7 +868,7 @@ function simulate(P, B, I, opt) {
     const keepPct = S.keep * (1 - lam * P.ageFade) + lam * P.ageKeep * (I.lfsA[t] - I.lfsA[t - 1]), keptK = keepPct / 100 * B.LF[t];
     // heures en plus : les débouchés se gagnent en plusieurs années
     const hOut = S.hOut + P.hrsSpeed * (Math.max(0, hrs) - S.hOut);
-    const eSupPct = (1 - lam) * (P.supplyDirect * 0.67 * lfs + 0) + keepPct * B.LF[t] / B.E[t], ySup = (1 - lam) * (P.supplyDirect * (0.67 * lfs * 0.8 + tfp * 0.5)) + (1 - lam) * P.hrsOut * hOut;
+    const eSupPct = (1 - lam) * (P.supplyDirect * 0.67 * lfs) + keepPct * B.LF[t] / B.E[t], ySup = (1 - lam) * (P.supplyDirect * (0.67 * lfs * 0.8 + tfp * 0.5)) + (1 - lam) * P.hrsOut * hOut;
     // crédit : encours de référence, canal bancaire, charge de la dette privée (nuls si le crédit n'est pas activé)
     const cr = P.credOn ? 1 : 0, DhB = D.dHh0 / 100 * B.Yn[t - 1], DfB = D.dFirm0 / 100 * B.Yn[t - 1];
     const aH = -cr * P.credRate / 100 * lend * DhB, aF = -cr * P.credRate / 100 * lend * DfB;
@@ -911,8 +912,7 @@ function simulate(P, B, I, opt) {
       MSdev = (dMSp + dMSg) / (MSp + MSg) * 100;
       dWages = D.netfac * (dMSp + dMSg); const dWrate = D.netfac * (dMSrate + dMSg), dWemp = D.netfac * dMSemp;
       dPens = P.idxPens * D.Pens * nom * S.p / 100;
-      const dUk = du / 100 * B.LF[t] + (B.u[t] / 100) * lfK;
-      const dBenIdx = P.idxBen * D.Ben * nom * S.p / 100, dBenU = dUk * P.benPerU / 1000 * nom / B.nom[1] * 0.75;
+      const dBenIdx = P.idxBen * D.Ben * nom * S.p / 100, dBenU = dUk(du, lfK, B, t) * P.benPerU / 1000 * nom / B.nom[1] * 0.75;
       dBen = dBenIdx + dBenU + iaBenX;
       dMixed = D.Mixed * nom * (ym + pht) / 100;
       dCap = D.CapInc * nom * 0.7 * (y + pht) / 100 + 0.15 * lend * 0.01 * 1500 * nom * 0.3 + P.iaDiv * P.iaMarg * iaCost;
@@ -1028,7 +1028,6 @@ function simulate(P, B, I, opt) {
     R.int[t] = B.int[t] + dInt; R.intPct[t] = R.int[t] / Yn * 100; R.prim[t] = -(defMd - R.int[t]) / Yn * 100;
     R.recMd[t] = B.rec[t] + dRev; R.depMd[t] = B.dep[t] + dSp; R.depPct[t] = R.depMd[t] / Yn * 100;
     R.po[t] = (0.442 * B.Yn[t] * (B.rec[t] / (0.519 * B.Yn[t])) + dRev - rv.horspo) / Yn * 100;
-    const rdbrLvl = D.RDB * Math.pow(1, t) + rdbrTot; // écart réel
     const paDev = rdbrTot / D.RDB * 100; R.paLvl[t] = paDev;
     R.pa[t] = ((1 + B.rdbrG[t] / 100) * (1 + paDev / 100) / (1 + (prev.paDev || 0) / 100) - 1) * 100;
     for (let d = 0; d < 10; d++) R.dec[d][t] = hhD[d];
@@ -1071,7 +1070,7 @@ function simulate(P, B, I, opt) {
       atmp: cotEndo * .035, aut: cotEndo * .01 + csgEndo * .12 - P.idxBen * D.Ben * nom * S.p / 100 * .08,
       une: cotEndo * .09 + csgEndo * .11 - uCost * 0.8, comp: cotEndo * .22 - (dPens / 0.91) * .23
     };
-    BRANCHES.forEach(b => { const ds = I.br[b.id][t] + brEndo[b.id]; R.br[b.id].solde[t] = B.br[b.id].solde[t] + ds; R.br[b.id].dep[t] = B.br[b.id].dep[t] - Math.min(0, 0) + (b.id === 'une' ? uCost * 0.8 : 0) + (b.id === 'vie' ? (dPens / 0.91) * .62 : 0) + (b.id === 'comp' ? (dPens / 0.91) * .23 : 0); });
+    BRANCHES.forEach(b => { const ds = I.br[b.id][t] + brEndo[b.id]; R.br[b.id].solde[t] = B.br[b.id].solde[t] + ds; R.br[b.id].dep[t] = B.br[b.id].dep[t] + (b.id === 'une' ? uCost * 0.8 : 0) + (b.id === 'vie' ? (dPens / 0.91) * .62 : 0) + (b.id === 'comp' ? (dPens / 0.91) * .23 : 0); });
     // ----- Secteurs
     const devs = [cPct, ie, ih, dG / B.G[t] * 100, dIg / B.Ig[t] * 100, x];
     let raw = SECTORS.map(s => {
@@ -1096,20 +1095,20 @@ function simulate(P, B, I, opt) {
     R.tourVa[t] = 1.3 * (0.55 * cPct + 0.45 * (x + 0.5 * wd)) + I.tour[t] - 0.03 * I.pen[t]; R.tourEmp[t] = 0.7 * R.tourVa[t] / 100 * TOURISM.emp / 100 * B.E[t];
     // ----- Tailles d'entreprise
     const dom = (c + dIe + dIh + dG * 0.3 + dIg) / (B.C[t] + B.Ie[t] + B.Ih[t] + B.G[t] * 0.3 + B.Ig[t]) * 100;
-    let szRaw = SIZES.map(s => (1 - s.xs) * dom + s.xs * x - s.cr * lend - 0.6 * s.low * (I.smic[t]) * 0.3 - (s.id === 'ge' ? 0.05 * I.isGe[t] : 0));
+    let szRaw = SIZES.map(s => (1 - s.xs) * dom + s.xs * x - s.cr * lend - 0.6 * s.low * I.smic[t] * 0.3 - (s.id === 'ge' ? 0.05 * I.isGe[t] : 0));
     const szSum = sum(szRaw.map((v, i) => v * SIZES[i].va / 100)), szCorr = ym - szSum;
     const privK = ePrivK + I.emp[t]; let szEmp = [];
     SIZES.forEach((s, i) => {
       const va = szRaw[i] + szCorr; R.size[s.id].va[t] = va;
       R.size[s.id].inv[t] = ie + 1.2 * (va - ym) - 1.5 * s.cr * lend + 1.5 * s.cr * 0.3 * lend - (s.id === 'ge' ? 0.25 * I.isGe[t] : 0);
       const vaS = D.VAsnf * nom * s.va / 100;
-      R.size[s.id].margin[t] = s.m0 + margin - I.firmMargin[t] / (D.VAsnf * nom) * 100 + (-(I.prodAmt[t]) * s.prod + (I.firmMargin[t] + I.prodAmt[t]) * s.va / 100 - I.cotLowAmt[t] * (s.cotlow - s.va / 100) - 1.4 * I.smic[t] * nom / B.nom[1] * (s.low / 0.12 - 1) * s.va / 100) / vaS * 100;
+      R.size[s.id].margin[t] = s.m0 + margin - I.firmMargin[t] / (D.VAsnf * nom) * 100 + (-I.prodAmt[t] * s.prod + (I.firmMargin[t] + I.prodAmt[t]) * s.va / 100 - I.cotLowAmt[t] * (s.cotlow - s.va / 100) - 1.4 * I.smic[t] * nom / B.nom[1] * (s.low / 0.12 - 1) * s.va / 100) / vaS * 100;
       szEmp[i] = 0.75 * va + (e - 0.75 * ym) - 100 * (I.cotLowAmt[t] * P.jobsLow * (s.cotlow - s.emp / 100)) / (Epriv0 * s.emp / 100) * 0.5;
     });
     const szK = szEmp.map((v, i) => v / 100 * Epriv0 * SIZES[i].emp / 100), szKs = sum(szK);
     SIZES.forEach((s, i) => R.size[s.id].emp[t] = szK[i] + (privK - szKs) * s.emp / 100);
     // ----- Catégories transversales
-    const attr = I.attr[t] - 1.5 * spreadDev - 0.3 * I.tariff[t] * 0;
+    const attr = I.attr[t] - 1.5 * spreadDev;
     R.trv.expo.va[t] = 0.45 * dom + 0.55 * x - 0.5 * (0.7 * pht + ucLab * 0.3) + 0.15 * tfp;
     R.trv.expo.inv[t] = ie + 1.5 * (R.trv.expo.va[t] - ym);
     R.trv.expo.emp[t] = (0.7 * R.trv.expo.va[t] + (e - 0.7 * ym)) / 100 * Epriv0 * 0.22;
@@ -1117,21 +1116,21 @@ function simulate(P, B, I, opt) {
     R.trv.fmn.inv[t] = ie + 1.2 * attr + 1.2 * (R.trv.fmn.va[t] - ym);
     R.trv.fmn.emp[t] = (0.7 * R.trv.fmn.va[t] + (e - 0.7 * ym)) / 100 * Epriv0 * 0.11;
     // ----- Règles européennes
-    const npe = R.depMd[t] - R.int[t] - uCost - sum(Object.keys(I.rev).map(k2 => I.rev[k2][t])) - (t >= 1 ? 18 * nom / B.nom[1] : 0);
+    const npe = R.depMd[t] - R.int[t] - uCost - sum(Object.keys(I.rev).map(k2 => I.rev[k2][t])) - 18 * nom / B.nom[1];
     R.npe[t] = (npe / S.npePrev - 1) * 100; S.npePrev = npe;
     const al = R.alerts[t];
     if (R.def[t] > 3) al.push({ lvl: R.def[t] > 5 ? 'crit' : 'warn', txt: 'Déficit au-dessus de 3 % du PIB (' + R.def[t].toFixed(1) + ' %) : procédure de déficit excessif' });
     if (R.debt[t] > 60 && R.debt[t] > R.debt[t - 1] + 0.05) al.push({ lvl: 'warn', txt: 'Dette supérieure à 60 % du PIB et en hausse (' + R.debt[t].toFixed(1) + ' %)' });
     if (R.npe[t] > P.euCap + 0.05) al.push({ lvl: 'warn', txt: 'Dépense primaire nette en hausse de ' + R.npe[t].toFixed(1) + ' %, au-dessus du plafond de ' + P.euCap.toFixed(1) + ' %' });
-    if (R.spread[t] > 2) al.push({ lvl: 'crit', txt: 'Écart de taux avec l\'Allemagne supérieur à 2 points (' + R.spread[t].toFixed(2) + ')' });
-    if (R.intPct[t] > 4) al.push({ lvl: 'warn', txt: 'Charge d\'intérêts supérieure à 4 % du PIB' });
+    if (R.spread[t] > 2) al.push({ lvl: 'crit', txt: "Écart de taux avec l'Allemagne supérieur à 2 points (" + R.spread[t].toFixed(2) + ')' });
+    if (R.intPct[t] > 4) al.push({ lvl: 'warn', txt: "Charge d'intérêts supérieure à 4 % du PIB" });
     R.xRev[t] = sum(Object.keys(I.rev).map(k2 => I.rev[k2][t])); R.xSp[t] = sum(Object.keys(I.spend).map(k2 => I.spend[k2][t]));
     const xa = (R.xRev[t] - R.xSp[t]) / B.Yn[t] * 100; R.effort[t] = xa - (S.xa || 0); S.xa = xa;
     let sancNext = 0;
     if (opt.sanctions && t >= 2 && R.def[t] > 3 && R.effort[t] < 0.5) { sancNext = 1; }
-    if (S.sanc) { al.push({ lvl: 'crit', txt: 'Sanctions européennes appliquées : amende et hausse de l\'écart de taux' }); R.sanction[t] = 1; }
-    if (tpiOn) al.push({ lvl: 'warn', txt: 'La BCE rachète de la dette française pour contenir l\'écart de taux (bouclier activé)' });
-    else if (tpi === 1 && !S.euOk && spreadDev > P.tpiCap) al.push({ lvl: 'crit', txt: 'Bouclier de la BCE refusé : règles budgétaires européennes non respectées l\'année précédente' });
+    if (S.sanc) { al.push({ lvl: 'crit', txt: "Sanctions européennes appliquées : amende et hausse de l'écart de taux" }); R.sanction[t] = 1; }
+    if (tpiOn) al.push({ lvl: 'warn', txt: "La BCE rachète de la dette française pour contenir l'écart de taux (bouclier activé)" });
+    else if (tpi === 1 && !S.euOk && spreadDev > P.tpiCap) al.push({ lvl: 'crit', txt: "Bouclier de la BCE refusé : règles budgétaires européennes non respectées l'année précédente" });
     R.tpi[t] = tpiOn;
     // ----- État suivant
     S.euOk = !(R.def[t] > 3 && R.effort[t] < 0.5); // condition du bouclier pour l'année suivante
@@ -1144,7 +1143,9 @@ function simulate(P, B, I, opt) {
   }
   return R;
 }
+// chômeurs en plus ou en moins par rapport à la référence (milliers)
 function dUk(du, lfK, B, t) { return du / 100 * B.LF[t] + (B.u[t] / 100) * lfK; }
+// rapport entre les revenus des 20 % les plus aisés et des 20 % les plus modestes
 function s80(sh) { return (sh[8] + sh[9]) / (sh[0] + sh[1]); }
 
 /* ---------- Interface de haut niveau ---------- */
