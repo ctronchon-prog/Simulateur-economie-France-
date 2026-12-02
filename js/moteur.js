@@ -11,7 +11,7 @@ const sum = a => a.reduce((x, y) => x + y, 0);
 const D = {
   Y0: 3052,
   sh: { C: 0.526, G: 0.265, Ie: 0.130, Ih: 0.050, Ig: 0.043, X: 0.339, M: 0.353 },
-  E0: 30600, Epub: 5800, LFshareU: 8.3,
+  E0: 30600, Epub: 5800,
   MSpriv: 930, MSpub: 270, Mixed: 140, CapInc: 400, Pens: 423, Ben: 190, RDB: 1900,
   netfac: 0.87, VAsnf: 1560, margin0: 31.5, EqW: 2000, cac0: 7800,
   // lecture Keen : dette privée (% du PIB, 1er trimestre 2026), solde courant 2026 (% du PIB), impôts de production nets (% de la valeur ajoutée),
@@ -92,20 +92,20 @@ const DEP_LABELS = { presta: 'Prestations sociales', salaires: 'Masse salariale 
 /* ---------- Paramètres ---------- */
 const PARAMS = [
   // id, libellé, défaut, min, max, pas, groupe, simple?, aide
-  ['g2027', 'Croissance 2027 de référence (%)', 0.8, -1, 2.5, 0.1, 'Référence', 1, 'Budget : 1,0 · Banque de France : 0,9 · Crédit Agricole : 0,8 · OFCE : 0,7'],
-  ['pi2027', 'Inflation 2027 de référence (%)', 1.8, 0, 5, 0.1, 'Référence', 1, 'Hypothèse du budget : 1,8'],
+  ['g2027', 'Croissance 2027 de référence (%)', 0.6, -1, 2.5, 0.1, 'Référence', 1, "Budget : 1,0, « à risque » selon le ministre (17 novembre 2026) · Banque de France : 0,9 (septembre) · OCDE : 0,8 (juin) · OFCE : 0,5 (octobre). 2026 finit en récession technique : acquis de croissance de 0,1 %"],
+  ['pi2027', 'Inflation 2027 de référence (%)', 1.9, 0, 5, 0.1, 'Référence', 1, 'Budget : 1,8 · Banque de France : 1,9 (septembre). Inflation à 2,9 % sur un an en novembre 2026, après 3,4 % en octobre (énergie)'],
   ['lfg', 'Population active, croissance (%/an)', 0.1, -0.5, 1, 0.05, 'Moteur de long terme', 1, "Démographie, taux d'activité, immigration"],
   ['prodG', 'Productivité, gains tendanciels (%/an)', 0.9, -0.5, 2.5, 0.05, 'Moteur de long terme', 1, 'Avec la population active, donne la croissance potentielle'],
   ['penTrend', "Prix réel de l'énergie dans la référence (%/an dès 2028)", 0, -10, 15, 0.5, 'Moteur de long terme', 1, 'Zéro : énergie stable au niveau de 2027'],
   ['enPot', "Sensibilité du potentiel à l'énergie (% de PIB pour +10 % de prix durable)", 0.15, 0, 2, 0.05, 'Moteur de long terme', 1, "Vision standard : 0,1 à 0,2 · thèse de l'énergie facteur central : 1 et plus"],
   ['nairu', 'Chômage structurel (%)', 7.8, 5, 10, 0.1, 'Référence', 1, ''],
   ['gDep', 'Tendance de la dépense primaire en volume (%/an)', 1.1, -1, 3, 0.1, 'Référence', 1, 'À politique inchangée, après 2027'],
-  ['bund', 'Taux allemand à 10 ans (%)', 3.5, 0, 7, 0.1, 'Référence', 0, ''],
-  ['spreadBase', 'Écart de taux France-Allemagne de référence (pts)', 1.2, 0, 4, 0.05, 'Référence', 0, ''],
-  ['ecbBase', 'Taux de dépôt BCE de référence (%)', 2.5, 0, 6, 0.25, 'Référence', 0, ''],
+  ['bund', 'Taux allemand à 10 ans (%)', 3.4, 0, 7, 0.1, 'Référence', 0, 'Environ 3,3 à 3,4 % en novembre 2026'],
+  ['spreadBase', 'Écart de taux France-Allemagne de référence (pts)', 1.5, 0, 4, 0.05, 'Référence', 0, 'Environ 1,5 point fin novembre 2026 (1,7 au plus haut, le 22 octobre ; 0,7 un an plus tôt)'],
+  ['ecbBase', 'Taux de dépôt BCE de référence (%)', 2.5, 0, 6, 0.25, 'Référence', 0, 'Relevé de 2,00 à 2,50 % le 10 septembre 2026, maintenu le 29 octobre'],
   ['piLT', 'Inflation de long terme (%)', 1.8, 0, 4, 0.1, 'Référence', 0, ''],
-  ['u2027', 'Taux de chômage 2027 de référence (%)', 8.6, 6, 11, 0.1, 'Référence', 0, ''],
-  ['gap2026', 'Écart de production 2026 (% du potentiel)', -0.9, -4, 2, 0.1, 'Référence', 0, ''],
+  ['u2027', 'Taux de chômage 2027 de référence (%)', 8.7, 6, 11, 0.1, 'Référence', 0, '8,2 % au 3e trimestre 2026 · fin 2027 : 8,8 % selon l\'OFCE (octobre) ; moyenne 2027 : 8,8 % selon l\'Unédic'],
+  ['gap2026', 'Écart de production 2026 (% du potentiel)', -1.3, -4, 2, 0.1, 'Référence', 0, 'Creusé en 2026 : croissance de 0,1 % pour un potentiel proche de 1 %'],
   ['gapClose', 'Rattrapage spontané vers le potentiel (vitesse)', 0.3, 0, 1, 0.05, 'Moteur de long terme', 1, 'Zéro : pas de rattrapage sans demande supplémentaire'],
   ['ondam', 'Tendance des dépenses maladie (%/an, valeur)', 3.3, 1, 5, 0.1, 'Référence', 0, ''],
   ['kappa', 'Coefficient multiplicateur', 1.3, 0.3, 2.5, 0.05, 'Demande', 1, "Amplifie les tours suivants : la part redépensée des revenus que l'activité crée, la même pour tous les dixièmes, et l'investissement des entreprises. Ne change pas le premier tour, fixé par la propension de chaque dixième. S'applique en entier à la lecture demande ; le résultat central fait la moyenne avec la lecture offre, qui a son propre coefficient"],
@@ -198,7 +198,7 @@ const PARAMS = [
   ['uMin', 'Chômage plancher (%)', 3, 1, 5, 0.5, 'Limites', 0, "La France n'est pas descendue sous 3 % depuis le début des années 1970"],
   ['philConv', 'Salaires : accélération quand le chômage passe sous son niveau structurel (par point)', 0.25, 0, 0.6, 0.05, 'Limites', 0, 'Courbe de Phillips non linéaire. Zéro : effet proportionnel'],
   ['fisher', "Part de l'inflation supplémentaire répercutée dans le taux à dix ans", 0.3, 0, 1, 0.05, 'Taux et finance', 1, "Partielle : un emprunt à dix ans ne compense que l'inflation attendue sur dix ans"],
-  ['tayFr', "Réaction de la BCE à l'inflation française (point de taux par point d'inflation)", 0.3, 0, 1.5, 0.05, 'Taux et finance', 0, "Environ 0,3 : la France pèse un cinquième de la zone euro, et la BCE monte ses taux de 1,5 point par point d'inflation"],
+  ['tayFr', "Réaction de la BCE à l'inflation propre à la France (point de taux par point d'inflation française)", 0.3, 0, 1.5, 0.05, 'Taux et finance', 0, "La BCE ne regarde que l'inflation de la zone euro. Un point d'inflation propre à la France y ajoute environ 0,2 point (la France pèse un cinquième de la zone) ; la BCE y répond par 1,5 point de taux par point d'inflation : 1,5 × 0,2 = 0,3"],
   ['mktConv', 'Marchés : nervosité supplémentaire par point de dette au-dessus du seuil', 0.02, 0, 0.06, 0.005, 'Taux et finance', 0, 'Les réactions à la dette et au déficit sont multipliées par exp(ce réglage × points de dette au-dessus du seuil)'],
   ['mktBase', 'Marchés : seuil de dette à partir duquel la nervosité augmente (% du PIB)', 120, 80, 200, 5, 'Taux et finance', 0, ''],
   ['passNow', 'Part des hausses de coûts salariaux répercutée dans les prix dès la première année', 0.5, 0.2, 1, 0.05, 'Prix et salaires', 0, "Le reste l'année suivante"],
@@ -247,8 +247,8 @@ const defaultParams = () => { const p = {}; PARAMS.forEach(x => p[x.id] = x.def)
 /* ---------- Trajectoire de référence ---------- */
 function baseline(P) {
   const B = {}; ['gpot', 'pen', 'g', 'gap', 'pi', 'defl', 'Yr', 'Yn', 'Pgdp', 'Pc', 'u', 'E', 'LF', 'ecb', 'oat', 'wg', 'msg', 'dep', 'rec', 'int', 'def', 'D', 'iavg'].forEach(k => B[k] = Z());
-  B.Yr[0] = B.Yn[0] = D.Y0; B.g[0] = 0.5; B.gap[0] = P.gap2026; B.pi[0] = 2.2; B.defl[0] = 1.6; B.Pgdp[0] = B.Pc[0] = 1;
-  B.u[0] = 8.3; B.E[0] = D.E0; B.LF[0] = D.E0 / (1 - 0.083);
+  B.Yr[0] = B.Yn[0] = D.Y0; B.g[0] = 0.1; B.gap[0] = P.gap2026; B.pi[0] = 2.2; B.defl[0] = 1.6; B.Pgdp[0] = B.Pc[0] = 1;
+  B.u[0] = 8.2; B.E[0] = D.E0; B.LF[0] = D.E0 / (1 - 0.082); // 2026 : croissance 0,1 % (acquis fin T3), chômage 8,2 % (moyenne des trois premiers trimestres)
   const prodTr = Math.max(0, P.prodG); B.pen[0] = 100; B.gpot[0] = P.lfg + P.prodG;
   for (let t = 1; t < N; t++) {
     const dpen = t >= 2 ? P.penTrend : 0; B.pen[t] = B.pen[t - 1] * (1 + dpen / 100);
@@ -832,7 +832,7 @@ function simulate(P, B, I, opt) {
   let prev = { C: B.C[0], Ie: B.Ie[0], X: B.X[0], M: B.M[0], Yr: B.Yr[0], rdbr: D.RDB, w: 0, E: B.E[0], pc: 1, ystarLvl: 1 };
   for (let t = 1; t < N; t++) {
     const nom = B.nom[t], Yb = B.Yr[t], Cb = B.C[t];
-    const ecbDev = I.ecb[t] + P.tayFr * S.dpi; // la BCE réagit à l'inflation française, à proportion du poids de la France
+    const ecbDev = I.ecb[t] + P.tayFr * S.dpi; // la BCE réagit à l'inflation de la zone euro : ici, la part qu'y ajoute la France
     const sancSpread = S.sanc ? P.sanctionSpread : 0;
     const lam = P.demLed || 0; // 0 : l'offre fixe le potentiel ; 1 : le potentiel suit la demande
     const kap = P.kappaS + lam * (P.kappa - P.kappaS), kapD = P.kappaS + lam * (P.multNorm - P.kappaS), ev = P.evict * (1 - lam); // multiplicateurs : plus faibles en lecture offre
