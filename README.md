@@ -18,7 +18,7 @@ Aucune installation, aucun serveur : tout le calcul se fait dans le navigateur.
 | `methode.html` | Méthode, limites, sources |
 | `css/style.css` | Toute la mise en forme |
 | `js/moteur.js` | Le modèle. Aucun affichage, que du calcul |
-| `js/programmes.js` | Les programmes par défaut : LFI, RN, Philippe, Lisnard, Villepin, Glucksmann, un repère (rapport de l'Institut Avant-garde), deux exemples fictifs |
+| `js/programmes.js` | Les programmes par défaut : LFI, RN, Philippe, Lisnard, Villepin, Glucksmann, Roussel, un repère (rapport de l'Institut Avant-garde), deux exemples fictifs |
 | `js/app.js` | L'interface, commune à toutes les pages |
 
 ## Mettre en ligne avec GitHub Pages
